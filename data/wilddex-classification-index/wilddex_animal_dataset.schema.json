@@ -1,0 +1,534 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "wilddex_animal_dataset.schema.json",
+  "title": "WildDex Unified Animal Classification Dataset",
+  "description": "JSON Schema for wilddex_animal_dataset.json (WildDex Classification Index, spec_version 3.0). Describes the published structure only: it does not restate or replace the normative specification. Enumerations and conditional rules are derived from the released dataset. This schema governs the exact file shipped in this repository; adding a new upstream source or a new mapping status requires a schema revision.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "metadata",
+    "datasets",
+    "classification_nodes",
+    "secondary_groupings",
+    "non_taxonomic_attributes",
+    "source_mappings"
+  ],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "spec_version", "generated_at", "wordnet_reference", "counts"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "spec_version": { "type": "string", "const": "3.0" },
+        "generated_at": {
+          "type": "string",
+          "description": "ISO-8601 UTC timestamp of dataset generation.",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+        },
+        "wordnet_reference": {
+          "type": "string",
+          "const": "omw-en:2.0 (Princeton WordNet 3.0)",
+          "description": "Records both facts: the installed lexicon package (Open Multilingual WordNet English 2.0) and the Princeton WordNet release its English offsets are derived from (3.0). The two are not interchangeable and both are stated deliberately."
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "datasets",
+            "classification_nodes",
+            "secondary_groupings",
+            "non_taxonomic_attributes",
+            "source_mappings",
+            "imagenet_mappings",
+            "imagenet_active_animal_mappings",
+            "mlkit_mappings",
+            "mlkit_active_animal_mappings"
+          ],
+          "properties": {
+            "datasets": { "type": "integer", "minimum": 0 },
+            "classification_nodes": { "type": "integer", "minimum": 0 },
+            "secondary_groupings": { "type": "integer", "minimum": 0 },
+            "non_taxonomic_attributes": { "type": "integer", "minimum": 0 },
+            "source_mappings": { "type": "integer", "minimum": 0 },
+            "imagenet_mappings": { "type": "integer", "minimum": 0 },
+            "imagenet_active_animal_mappings": { "type": "integer", "minimum": 0 },
+            "mlkit_mappings": { "type": "integer", "minimum": 0 },
+            "mlkit_active_animal_mappings": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "datasets": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/datasetDescriptor" }
+    },
+    "classification_nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/classificationNode" }
+    },
+    "secondary_groupings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/secondaryGrouping" }
+    },
+    "non_taxonomic_attributes": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/nonTaxonomicAttribute" }
+    },
+    "source_mappings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/sourceMapping" }
+    }
+  },
+  "$defs": {
+    "sourceId": {
+      "type": "string",
+      "enum": ["imagenet-1k", "mlkit-image-labeling"],
+      "description": "Identifier of a source declared in datasets[]. New sources require a schema revision."
+    },
+    "wordnetSynsetId": {
+      "type": "string",
+      "pattern": "^[0-9]{8}-[nvars]$",
+      "description": "WordNet synset offset identifier (8-digit file offset + part of speech)."
+    },
+    "nodeId": {
+      "type": "string",
+      "pattern": "^wdx:node:[a-z0-9_]+$"
+    },
+    "groupId": {
+      "type": "string",
+      "pattern": "^wdx:group:[a-z0-9_]+$"
+    },
+    "attributeId": {
+      "type": "string",
+      "pattern": "^wdx:attr:[a-z0-9_]+$"
+    },
+    "datasetDescriptor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_id", "display_name", "source_version", "score_type", "resolution_config"],
+      "properties": {
+        "source_id": { "$ref": "#/$defs/sourceId" },
+        "display_name": { "type": "string", "minLength": 1 },
+        "source_version": { "type": "string", "minLength": 1 },
+        "score_type": { "type": "string", "enum": ["multiclass_softmax", "multilabel_sigmoid"] },
+        "resolution_config": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["min_confidence_threshold", "score_normalization", "outlier_drop_ratio"],
+          "properties": {
+            "min_confidence_threshold": { "type": "number", "minimum": 0, "maximum": 1 },
+            "score_normalization": { "type": "string", "enum": ["identity"] },
+            "outlier_drop_ratio": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        }
+      }
+    },
+    "classificationNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "canonical_name",
+        "synonyms",
+        "definition",
+        "classification_type",
+        "granularity_level",
+        "linnaean_rank",
+        "rank_authority",
+        "resolution_eligibility",
+        "primary_parent_id",
+        "secondary_edges",
+        "ancestor_path",
+        "depth",
+        "facets",
+        "external_ids",
+        "curation"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/nodeId" },
+        "canonical_name": { "type": "string", "minLength": 1 },
+        "synonyms": { "type": "array", "items": { "type": "string" } },
+        "definition": {
+          "type": "string",
+          "description": "Gloss adapted from the node's WordNet synset."
+        },
+        "classification_type": {
+          "type": "string",
+          "enum": ["biological_taxon", "classification_grouping", "taxon_variant"]
+        },
+        "granularity_level": {
+          "type": "string",
+          "enum": [
+            "genus_or_species",
+            "family_or_group",
+            "breed_or_variant",
+            "intermediate_clade",
+            "major_class",
+            "major_division",
+            "root"
+          ]
+        },
+        "linnaean_rank": {
+          "type": ["string", "null"],
+          "enum": [
+            "kingdom",
+            "phylum",
+            "subphylum",
+            "class",
+            "order",
+            "infraorder",
+            "family",
+            "genus",
+            "species",
+            "subspecies",
+            null
+          ]
+        },
+        "rank_authority": {
+          "type": ["string", "null"],
+          "enum": ["NCBI", null]
+        },
+        "resolution_eligibility": {
+          "type": "string",
+          "enum": ["eligible", "structural_only", "broad_class_fallback", "ineligible_root"]
+        },
+        "primary_parent_id": {
+          "oneOf": [{ "$ref": "#/$defs/nodeId" }, { "type": "null" }],
+          "description": "null only on the root node."
+        },
+        "secondary_edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["target_id", "edge_type", "wordnet_synset_id", "is_active_edge"],
+            "properties": {
+              "target_id": {
+                "type": "string",
+                "pattern": "^wdx:(node|group):[a-z0-9_]+$"
+              },
+              "edge_type": {
+                "type": "string",
+                "enum": [
+                  "wordnet_role_parent",
+                  "polyphyletic_grouping",
+                  "wordnet_legacy_parent",
+                  "wordnet_member_holonym"
+                ]
+              },
+              "wordnet_synset_id": {
+                "oneOf": [{ "$ref": "#/$defs/wordnetSynsetId" }, { "type": "null" }]
+              },
+              "is_active_edge": { "type": "boolean" }
+            }
+          }
+        },
+        "ancestor_path": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/nodeId" },
+          "description": "Ordered root-to-node id chain; first element is always the root."
+        },
+        "depth": { "type": "integer", "minimum": 0 },
+        "facets": {
+          "type": "object",
+          "required": ["extinct", "domesticated"],
+          "properties": {
+            "extinct": { "type": "boolean" },
+            "domesticated": { "type": "boolean" },
+            "sex": { "type": "string" },
+            "maturity": { "type": "string" },
+            "life_stage": { "type": "string" },
+            "coat_color": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "external_ids": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "wordnet_synset_id",
+            "wordnet_uri",
+            "ncbi_taxon_id",
+            "gbif_taxon_key",
+            "iucn_taxon_id"
+          ],
+          "properties": {
+            "wordnet_synset_id": {
+              "oneOf": [{ "$ref": "#/$defs/wordnetSynsetId" }, { "type": "null" }]
+            },
+            "wordnet_uri": {
+              "type": ["string", "null"],
+              "pattern": "^http://wordnet-rdf\\.princeton\\.edu/wn30/[0-9]{8}-[nvars]$"
+            },
+            "ncbi_taxon_id": { "type": ["integer", "null"] },
+            "gbif_taxon_key": { "type": ["integer", "null"] },
+            "iucn_taxon_id": { "type": ["integer", "null"] }
+          }
+        },
+        "curation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": {
+            "status": { "type": "string", "enum": ["canonical", "curated_override"] },
+            "authority": { "type": "string", "minLength": 1 },
+            "rationale": { "type": "string", "minLength": 1 },
+            "wordnet_original_parent_id": {
+              "oneOf": [{ "$ref": "#/$defs/wordnetSynsetId" }, { "$ref": "#/$defs/nodeId" }],
+              "description": "Despite the name, this field is heterogeneous: it usually holds the pre-override WordNet synset id, but for the two composite-synset split overrides it holds the node id of the interim parent."
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "linnaean_rank": { "not": { "type": "null" } } }, "required": ["linnaean_rank"] },
+          "then": { "required": ["rank_authority"], "properties": { "rank_authority": { "not": { "type": "null" } } } }
+        },
+        {
+          "if": {
+            "properties": { "classification_type": { "enum": ["classification_grouping", "taxon_variant"] } },
+            "required": ["classification_type"]
+          },
+          "then": {
+            "properties": { "linnaean_rank": { "type": "null" }, "rank_authority": { "type": "null" } }
+          }
+        },
+        {
+          "if": {
+            "properties": { "curation": { "properties": { "status": { "const": "curated_override" } }, "required": ["status"] } },
+            "required": ["curation"]
+          },
+          "then": { "properties": { "curation": { "required": ["status", "authority", "rationale"] } } }
+        }
+      ]
+    },
+    "secondaryGrouping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "canonical_name", "grouping_kind", "rationale", "wordnet_synset_id"],
+      "properties": {
+        "id": { "$ref": "#/$defs/groupId" },
+        "canonical_name": { "type": "string", "minLength": 1 },
+        "grouping_kind": { "type": "string", "enum": ["wordnet_role_parent", "polyphyletic_grouping"] },
+        "rationale": { "type": "string", "minLength": 1 },
+        "wordnet_synset_id": { "$ref": "#/$defs/wordnetSynsetId" }
+      }
+    },
+    "nonTaxonomicAttribute": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "canonical_name",
+        "attribute_kind",
+        "definition",
+        "applicable_taxon_ids",
+        "wordnet_synset_id"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/attributeId" },
+        "canonical_name": { "type": "string", "minLength": 1 },
+        "attribute_kind": {
+          "type": "string",
+          "enum": ["functional_role", "life_stage", "morphological_trait"]
+        },
+        "definition": { "type": "string", "minLength": 1 },
+        "applicable_taxon_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/nodeId" }
+        },
+        "wordnet_synset_id": { "$ref": "#/$defs/wordnetSynsetId" }
+      }
+    },
+    "sourceMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mapping_id",
+        "source_id",
+        "source_index",
+        "source_label",
+        "source_alt_labels",
+        "target_type",
+        "canonical_target_id",
+        "candidate_target_ids",
+        "mapping_relation",
+        "mapping_status",
+        "polysemy_disclosure",
+        "raw_source_payload"
+      ],
+      "properties": {
+        "mapping_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+:[0-9]+$",
+          "description": "Always \"<source_id>:<source_index>\"."
+        },
+        "source_id": { "$ref": "#/$defs/sourceId" },
+        "source_index": { "type": "integer", "minimum": 0 },
+        "source_label": { "type": "string", "minLength": 1 },
+        "source_alt_labels": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "md_label": { "type": "string", "minLength": 1 } },
+          "description": "Alternative spellings of the same source label, keyed by variant origin."
+        },
+        "target_type": {
+          "type": ["string", "null"],
+          "enum": ["classification_node", "attribute", null]
+        },
+        "canonical_target_id": {
+          "type": ["string", "null"],
+          "pattern": "^wdx:(node|attr):[a-z0-9_]+$",
+          "description": "null for excluded records and for composite splits (which carry candidates instead)."
+        },
+        "candidate_target_ids": {
+          "type": "array",
+          "items": {
+            "oneOf": [{ "$ref": "#/$defs/nodeId" }, { "$ref": "#/$defs/attributeId" }]
+          },
+          "description": "Resolved candidates: node ids, attribute ids for attribute targets, and empty for excluded records."
+        },
+        "mapping_relation": {
+          "type": "string",
+          "enum": ["exact", "excluded", "composite_split"]
+        },
+        "mapping_status": {
+          "type": "string",
+          "enum": ["verified", "disambiguated_polysemous", "curated_remediation", "excluded"]
+        },
+        "polysemy_disclosure": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["mapping_rationale", "alternative_synsets"],
+              "properties": {
+                "mapping_rationale": { "type": "string", "minLength": 1 },
+                "alternative_synsets": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["id", "uri", "lemmas", "gloss", "under_animal", "is_person"],
+                    "properties": {
+                      "id": { "$ref": "#/$defs/wordnetSynsetId" },
+                      "uri": {
+                        "type": "string",
+                        "pattern": "^http://wordnet-rdf\\.princeton\\.edu/wn30/[0-9]{8}-[nvars]$"
+                      },
+                      "lemmas": { "type": "array", "items": { "type": "string" } },
+                      "gloss": { "type": "string" },
+                      "under_animal": { "type": "string", "enum": ["NONE", "FULL"] },
+                      "is_person": { "type": "boolean" }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "raw_source_payload": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "upstream_synset_id": { "$ref": "#/$defs/wordnetSynsetId" },
+            "upstream_uri": {
+              "type": "string",
+              "pattern": "^http://wordnet-rdf\\.princeton\\.edu/wn30/[0-9]{8}-[nvars]$"
+            },
+            "wordnet_synset_id": { "$ref": "#/$defs/wordnetSynsetId" },
+            "wordnet_shortest_category": { "$ref": "#/$defs/wordnetSynsetId" },
+            "wordnet_subgroup": { "$ref": "#/$defs/wordnetSynsetId" },
+            "mlkit_review_bucket": {
+              "type": "string",
+              "enum": [
+                "plain_excluded",
+                "animal_associated_objects_and_anatomy",
+                "unmapped_other",
+                "info_gloss_and_taxonomic_homonyms",
+                "human_person_classes",
+                "animal_derived_products_and_foods",
+                "manual_review",
+                "false_positive_homonyms"
+              ]
+            },
+            "upstream_mapping_status": {
+              "type": "string",
+              "enum": ["unambiguous_single_synset", "disambiguated_polysemous"]
+            },
+            "promoted_from_manual_review": { "type": "boolean" }
+          },
+          "description": "Source-specific provenance. ImageNet records carry upstream_synset_id/upstream_uri; ML Kit records carry mlkit_review_bucket and, where applicable, wordnet_synset_id/upstream_mapping_status."
+        },
+        "exclusion_category": {
+          "type": "string",
+          "enum": [
+            "plain_excluded",
+            "animal_associated_objects_and_anatomy",
+            "unmapped_other",
+            "info_gloss_and_taxonomic_homonyms",
+            "human_person_classes",
+            "animal_derived_products_and_foods",
+            "rejected_manual_review",
+            "false_positive_homonyms"
+          ]
+        },
+        "exclusion_reason": { "type": "string" },
+        "curation_note": { "type": "string", "minLength": 1 }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "mapping_status": { "const": "excluded" } }, "required": ["mapping_status"] },
+          "then": {
+            "required": ["exclusion_category", "exclusion_reason"],
+            "properties": {
+              "mapping_relation": { "const": "excluded" },
+              "target_type": { "type": "null" },
+              "canonical_target_id": { "type": "null" },
+              "candidate_target_ids": { "maxItems": 0 }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "mapping_relation": { "const": "composite_split" } }, "required": ["mapping_relation"] },
+          "then": {
+            "properties": {
+              "canonical_target_id": { "type": "null" },
+              "candidate_target_ids": { "minItems": 2 }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "target_type": { "const": "classification_node" } },
+            "required": ["target_type"]
+          },
+          "then": {
+            "properties": {
+              "canonical_target_id": {
+                "oneOf": [{ "$ref": "#/$defs/nodeId" }, { "type": "null" }]
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "target_type": { "const": "attribute" } }, "required": ["target_type"] },
+          "then": {
+            "properties": {
+              "canonical_target_id": {
+                "oneOf": [{ "$ref": "#/$defs/attributeId" }, { "type": "null" }]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

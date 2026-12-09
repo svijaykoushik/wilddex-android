@@ -1,0 +1,178 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidLore(lore) {
+      return lore is map &&
+             lore.keys().size() == 3 &&
+             lore.scientific is string && lore.scientific.size() >= 1 && lore.scientific.size() <= 1000 &&
+             lore.folklore is string && lore.folklore.size() >= 1 && lore.folklore.size() <= 1000 &&
+             lore.poetic is string && lore.poetic.size() >= 1 && lore.poetic.size() <= 1000;
+    }
+
+    function isValidIdentificationCandidate(cand) {
+      return cand is map &&
+             cand.keys().size() == 3 &&
+             cand.rawLabel is string && cand.rawLabel.size() >= 1 && cand.rawLabel.size() <= 160 &&
+             cand.score is number && cand.score >= 0 && cand.score <= 1 &&
+             cand.role is string && cand.role.size() >= 1 && cand.role.size() <= 40;
+    }
+
+    function isValidIdentificationMapping(mapping) {
+      return mapping is map &&
+             mapping.keys().hasOnly([
+               'originalClassification', 'indexEntryName', 'resolvedCommonName',
+               'resolvedScientificName', 'mappingRelation', 'resolutionSummary',
+               'taxonomicRank', 'indexDefinition', 'sourceIndexName',
+               'rolledUpCandidates', 'supportingAttributes', 'ancestorRolledUpConfidence'
+             ]) &&
+             mapping.originalClassification is string && mapping.originalClassification.size() >= 1 && mapping.originalClassification.size() <= 300 &&
+             mapping.indexEntryName is string && mapping.indexEntryName.size() >= 1 && mapping.indexEntryName.size() <= 120 &&
+             mapping.resolvedCommonName is string && mapping.resolvedCommonName.size() >= 1 && mapping.resolvedCommonName.size() <= 80 &&
+             mapping.resolvedScientificName is string && mapping.resolvedScientificName.size() >= 1 && mapping.resolvedScientificName.size() <= 100 &&
+             mapping.mappingRelation is string && mapping.mappingRelation.size() >= 1 && mapping.mappingRelation.size() <= 80 &&
+             (!('resolutionSummary' in mapping) || (mapping.resolutionSummary is string && mapping.resolutionSummary.size() <= 400)) &&
+             (!('taxonomicRank' in mapping) || (mapping.taxonomicRank is string && mapping.taxonomicRank.size() <= 60)) &&
+             (!('indexDefinition' in mapping) || (mapping.indexDefinition is string && mapping.indexDefinition.size() <= 500)) &&
+             (!('sourceIndexName' in mapping) || (mapping.sourceIndexName is string && mapping.sourceIndexName.size() <= 80)) &&
+             (!('rolledUpCandidates' in mapping) || (mapping.rolledUpCandidates is list && mapping.rolledUpCandidates.size() <= 8 && (mapping.rolledUpCandidates.size() == 0 || mapping.rolledUpCandidates[0] is string))) &&
+             (!('supportingAttributes' in mapping) || (mapping.supportingAttributes is list && mapping.supportingAttributes.size() <= 8 && (mapping.supportingAttributes.size() == 0 || mapping.supportingAttributes[0] is string))) &&
+             (!('ancestorRolledUpConfidence' in mapping) || (mapping.ancestorRolledUpConfidence is number && mapping.ancestorRolledUpConfidence >= 0 && mapping.ancestorRolledUpConfidence <= 1));
+    }
+
+    function isValidIdentificationDetails(details) {
+      return details is map &&
+             details.keys().hasOnly([
+               'schemaVersion', 'modelName', 'modelKey', 'topLabel', 'topScore',
+               'candidates', 'mapping', 'executionNote'
+             ]) &&
+             details.schemaVersion is int && details.schemaVersion >= 1 && details.schemaVersion <= 100 &&
+             details.modelName is string && details.modelName.size() >= 1 && details.modelName.size() <= 80 &&
+             (!('modelKey' in details) || (details.modelKey is string && details.modelKey.size() <= 40)) &&
+             (!('topLabel' in details) || (details.topLabel is string && details.topLabel.size() <= 160)) &&
+             (!('topScore' in details) || (details.topScore is number && details.topScore >= 0 && details.topScore <= 1)) &&
+             details.candidates is list && details.candidates.size() <= 8 &&
+             (details.candidates.size() == 0 || isValidIdentificationCandidate(details.candidates[0])) &&
+             (!('mapping' in details) || isValidIdentificationMapping(details.mapping)) &&
+             (!('executionNote' in details) || (details.executionNote is string && details.executionNote.size() <= 300));
+    }
+
+    function isValidCreatureCreate(data) {
+      return data.keys().hasOnly([
+               'userId', 'speciesKey', 'commonName', 'scientificName', 'rarity',
+               'habitat', 'diet', 'shortDescription', 'abilities', 'moves',
+               'lore', 'favorite', 'sourceType', 'aiSource', 'confidenceScore',
+               'drawableKey', 'photoUri', 'photoData', 'capturedAt',
+               'identificationDetails', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == request.auth.uid &&
+             data.speciesKey is string && data.speciesKey.size() >= 1 && data.speciesKey.size() <= 80 &&
+             data.commonName is string && data.commonName.size() >= 1 && data.commonName.size() <= 80 &&
+             data.scientificName is string && data.scientificName.size() >= 1 && data.scientificName.size() <= 100 &&
+             data.rarity in ['COMMON', 'UNCOMMON', 'RARE', 'LEGENDARY'] &&
+             data.habitat is string && data.habitat.size() >= 1 && data.habitat.size() <= 160 &&
+             data.diet is string && data.diet.size() >= 1 && data.diet.size() <= 80 &&
+             data.shortDescription is string && data.shortDescription.size() >= 1 && data.shortDescription.size() <= 500 &&
+             data.abilities is list && data.abilities.size() <= 6 &&
+             (data.abilities.size() == 0 || (data.abilities[0] is map && data.abilities[0].name is string && data.abilities[0].level is number)) &&
+             data.moves is list && data.moves.size() <= 6 &&
+             (data.moves.size() == 0 || (data.moves[0] is map && data.moves[0].name is string && data.moves[0].type is string)) &&
+             isValidLore(data.lore) &&
+             data.favorite is bool &&
+             data.sourceType in ['sample', 'scanned'] &&
+             (!('aiSource' in data) || data.aiSource in ['OBSERVER', 'SCOUT', 'RANGER', 'GEMMA_LOCAL', 'GEMINI_NANO', 'GEMINI_CLOUD', 'SAMPLE']) &&
+             (!('confidenceScore' in data) || (data.confidenceScore is number && data.confidenceScore >= 0 && data.confidenceScore <= 1)) &&
+             (!('drawableKey' in data) || (data.drawableKey is string && data.drawableKey.size() <= 80)) &&
+             (!('photoUri' in data) || (data.photoUri is string && data.photoUri.size() <= 500)) &&
+             (!('photoData' in data) || (data.photoData is string && data.photoData.size() <= 200000)) &&
+             (!('capturedAt' in data) || (data.capturedAt is timestamp && data.capturedAt <= request.time)) &&
+             (!('identificationDetails' in data) || isValidIdentificationDetails(data.identificationDetails)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidShortcutPrefs(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.pinnedShortcuts is list && data.pinnedShortcuts.size() <= 6 &&
+             (data.pinnedShortcuts.size() == 0 || data.pinnedShortcuts[0] is string) &&
+             data.showScannerTips is bool &&
+             data.autoSaveScans is bool;
+    }
+
+    match /users/{userId}/creatures/{creatureId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(creatureId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(creatureId) &&
+                       isValidCreatureCreate(request.resource.data);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(creatureId) &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       (
+                         (incoming().diff(existing()).affectedKeys().hasOnly(['favorite', 'updatedAt']) &&
+                          incoming().favorite is bool) ||
+                         (incoming().diff(existing()).affectedKeys().hasOnly(['commonName', 'favorite', 'updatedAt']) &&
+                          incoming().commonName is string && incoming().commonName.size() >= 1 && incoming().commonName.size() <= 80 &&
+                          incoming().favorite is bool)
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(creatureId);
+    }
+
+    match /users/{userId}/preferences/{prefId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(prefId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(prefId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'pinnedShortcuts', 'showScannerTips', 'autoSaveScans',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'pinnedShortcuts', 'showScannerTips', 'autoSaveScans',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidShortcutPrefs(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidShortcutPrefs(incoming()) &&
+                       isValidId(prefId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'pinnedShortcuts', 'showScannerTips', 'autoSaveScans', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(prefId);
+    }
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "entities": {
+    "CreatureRecord": {
+      "title": "CreatureRecord",
+      "description": "A wildlife species caught or discovered by a trainer in their WildDex collection.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated trainer UID owning this WildDex entry."
+        },
+        "speciesKey": {
+          "type": "string",
+          "description": "Normalized species identifier slug."
+        },
+        "commonName": {
+          "type": "string",
+          "description": "Everyday recognizable name of the animal."
+        },
+        "scientificName": {
+          "type": "string",
+          "description": "Scientific species name."
+        },
+        "rarity": {
+          "type": "string",
+          "enum": ["COMMON", "UNCOMMON", "RARE", "LEGENDARY"],
+          "description": "Rarity tier badge."
+        },
+        "habitat": {
+          "type": "string",
+          "description": "Natural habitat summary."
+        },
+        "diet": {
+          "type": "string",
+          "description": "Primary diet classification."
+        },
+        "shortDescription": {
+          "type": "string",
+          "description": "Concise overview of the animal."
+        },
+        "abilities": {
+          "type": "array",
+          "description": "Top wildlife strengths and scores."
+        },
+        "moves": {
+          "type": "array",
+          "description": "Signature natural behaviors and moves."
+        },
+        "lore": {
+          "type": "object",
+          "description": "Field notes across science, legend, and story tones."
+        },
+        "favorite": {
+          "type": "boolean",
+          "description": "Whether the trainer starred this creature as a favorite."
+        },
+        "sourceType": {
+          "type": "string",
+          "enum": ["sample", "scanned"],
+          "description": "Whether this entry came from a starter sample or an AI photo scan."
+        },
+        "aiSource": {
+          "type": "string",
+          "enum": ["OBSERVER", "SCOUT", "RANGER", "GEMMA_LOCAL", "GEMINI_NANO", "GEMINI_CLOUD", "SAMPLE"],
+          "description": "Optional AI engine source badge indicating which vision pack or model generated the entry."
+        },
+        "confidenceScore": {
+          "type": "number",
+          "description": "Optional offline classifier confidence score in [0.0, 1.0] for Offline Dex encounters."
+        },
+        "drawableKey": {
+          "type": "string",
+          "description": "Optional bundled illustration key for starter creatures."
+        },
+        "photoUri": {
+          "type": "string",
+          "description": "Optional local photo URI reference from the user's scan."
+        },
+        "photoData": {
+          "type": "string",
+          "description": "Optional capped-resolution JPEG Base64 image payload from the user's scan for cross-install persistence."
+        },
+        "capturedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Original client capture timestamp preserved across offline and cloud-sync boundaries."
+        },
+        "identificationDetails": {
+          "type": "object",
+          "description": "Optional versioned provenance capturing raw model outputs, candidate scores, and WildDex classification index mapping."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when caught; set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated; set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "speciesKey",
+        "commonName",
+        "scientificName",
+        "rarity",
+        "habitat",
+        "diet",
+        "shortDescription",
+        "abilities",
+        "moves",
+        "lore",
+        "favorite",
+        "sourceType",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ShortcutPreferences": {
+      "title": "ShortcutPreferences",
+      "description": "Trainer-customized quick shortcuts and scanner behavior preferences.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated trainer UID."
+        },
+        "pinnedShortcuts": {
+          "type": "array",
+          "description": "Ordered list of pinned quick shortcut keys."
+        },
+        "showScannerTips": {
+          "type": "boolean",
+          "description": "Whether helpful inline tips appear on the Scanner."
+        },
+        "autoSaveScans": {
+          "type": "boolean",
+          "description": "Whether scanned animals are automatically saved to WildDex."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created; set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated; set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "pinnedShortcuts",
+        "showScannerTips",
+        "autoSaveScans",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/creatures/{creatureId}": {
+      "schema": { "$ref": "#/entities/CreatureRecord" },
+      "description": "User-owned caught WildDex creature collection."
+    },
+    "/users/{userId}/preferences/{prefId}": {
+      "schema": { "$ref": "#/entities/ShortcutPreferences" },
+      "description": "User-owned scanner shortcut and personalization preferences."
+    }
+  }
+}

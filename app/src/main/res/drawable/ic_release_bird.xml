@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Flying bird silhouette facing upper-right -->
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M20.2,9.4 C18.9,8.7 17.6,8.2 16.0,8.8 C15.2,6.9 14.3,5.2 13.2,4.2 C12.9,5.8 12.8,7.3 12.8,8.6 C11.1,6.3 9.2,4.4 7.4,3.6 C7.9,6.2 8.7,8.7 9.8,10.8 C7.7,11.6 5.6,12.3 4.0,12.8 C4.6,13.3 5.2,13.6 5.8,13.8 C5.1,14.4 4.6,15.0 4.2,15.6 C6.5,15.3 8.8,14.9 10.5,14.2 C12.4,13.8 14.2,13.2 15.5,12.2 C16.5,11.4 17.1,10.6 17.8,10.2 L20.2,9.4 Z" />
+    <!-- Upward-right release arrow -->
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M15.4,14.5 L19.8,14.5 L19.8,18.9 L18.3,18.9 L18.3,17.0 L14.8,20.5 L13.8,19.5 L17.3,16.0 L15.4,16.0 Z" />
+</vector>
