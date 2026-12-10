@@ -153,6 +153,39 @@ class LiteRtInferenceAndPreloadTest {
     }
 
     @Test
+    fun `extractTopKPredictions with k=20 retains animal predictions ranked below top-5 excluded classes`() {
+        val labels = List(1000) { idx ->
+            when (idx) {
+                277 -> "red fox"
+                else -> "class_$idx"
+            }
+        }
+        val raw = ByteArray(1000)
+        // Top-5 slots occupied by excluded/non-animal indices 500..504
+        raw[500] = 90.toByte()
+        raw[501] = 80.toByte()
+        raw[502] = 70.toByte()
+        raw[503] = 60.toByte()
+        raw[504] = 50.toByte()
+        // Active animal at rank #6
+        raw[277] = 40.toByte()
+
+        val top20 = extractTopKPredictions(
+            rawBytes = raw,
+            numClasses = 1000,
+            scale = 1f / 256f,
+            zeroPoint = 0,
+            labels = labels,
+            k = 20
+        )
+
+        assertEquals(20, top20.size)
+        assertEquals(277, top20[5].index)
+        assertEquals("red fox", top20[5].rawLabel)
+        assertEquals(40f / 256f, top20[5].score, 1e-6f)
+    }
+
+    @Test
     fun `writeArgbBitmapToRgbByteBuffer packs raw uint8 RGB bytes without mean std normalization`() {
         val bitmap = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888).apply {
             setPixel(0, 0, Color.rgb(255, 10, 20))

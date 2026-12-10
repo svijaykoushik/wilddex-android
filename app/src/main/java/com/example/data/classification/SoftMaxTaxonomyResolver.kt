@@ -11,6 +11,8 @@ import kotlin.math.max
  * - Top-1 > 0.75: prefer Top-1 when valid and sufficiently specific (handling composite splits via Top-5 or LCA).
  * - Top-1 in 0.50..0.75: evaluate Top-5 semantic agreement and tightly bounded LCA roll-up when closely contested.
  * - Top-1 < 0.50: treat Top-1 as uncertain; use Top-5 only to identify an eligible broader clade when evidence agrees.
+ * - Predictions below `minConfidenceThreshold` (down to `ROLLUP_MEMBER_MIN_SCORE` / `> 0`) are preserved for
+ *   low-confidence clade consensus, composite-split disambiguation, and fallback `bestCandidate` reporting.
  */
 class SoftMaxTaxonomyResolver(
     private val index: ClassificationIndex
@@ -33,6 +35,7 @@ class SoftMaxTaxonomyResolver(
             .sortedByDescending { it.score }
 
         val traces = mutableListOf<PredictionTrace>()
+        val allMappedTaxa = mutableListOf<ActiveTaxonCandidate>()
         val activeTaxa = mutableListOf<ActiveTaxonCandidate>()
         val matchedAttributes = mutableListOf<NonTaxonomicAttribute>()
         var excludedCount = 0
@@ -111,66 +114,43 @@ class SoftMaxTaxonomyResolver(
                         targetKind = kind,
                         resolvedTargetIds = targets.map { it.id }
                     )
-                    if (targets.isNotEmpty() && pred.score >= minSignalThreshold) {
-                        activeTaxa += ActiveTaxonCandidate(
+                    if (targets.isNotEmpty() && pred.score > 0f) {
+                        val candidate = ActiveTaxonCandidate(
                             input = pred,
                             record = record,
                             resolvedNodes = targets,
                             isCompositeSplit = record.mappingRelation == MappingRelation.COMPOSITE_SPLIT
                         )
+                        allMappedTaxa += candidate
+                        if (pred.score >= minSignalThreshold) {
+                            activeTaxa += candidate
+                        }
                     }
                 }
                 null -> Unit
             }
         }
 
-        val clues = buildSupportingClues(activeTaxa)
+        val clueCandidates = if (activeTaxa.isNotEmpty()) activeTaxa else allMappedTaxa
+        val clues = buildSupportingClues(clueCandidates)
+        val rollupWindow = allMappedTaxa
+            .filter { it.input.score >= ROLLUP_MEMBER_MIN_SCORE }
+            .take(5)
         val top1 = activeTaxa.firstOrNull()
-            ?: return TaxonomicResolutionResult.LowConfidence(
-                bestCandidate = null,
-                bestScore = null,
-                reason = if (excludedCount > 0) {
-                    "No active wildlife classification met minimum softmax evidence threshold ($excludedCount non-animal/excluded)."
-                } else {
-                    "No wildlife match reached classifier threshold."
-                },
-                supportingClues = clues,
-                attributes = matchedAttributes,
-                diagnostics = buildDiagnostics(
-                    strategy = "no_active_animal_candidates",
-                    excludedCount = excludedCount,
-                    stringFallbackUsed = stringFallbackUsed,
-                    attributes = matchedAttributes,
-                    traces = traces
-                )
-            )
 
-        val top5Window = activeTaxa.take(5)
-        val top1Score = top1.input.score
-        val outlierFloor = max(minSignalThreshold, top1Score * outlierDropRatio)
-        val nonOutliers = top5Window.filter { it.input.score >= outlierFloor }
+        if (top1 != null) {
+            val top5Window = activeTaxa.take(5)
+            val compositePeers = rollupWindow.drop(1)
+            val top1Score = top1.input.score
+            val outlierFloor = max(minSignalThreshold, top1Score * outlierDropRatio)
+            val nonOutliers = top5Window.filter { it.input.score >= outlierFloor }
 
-        // Band 1: Top-1 > 75%
-        if (top1Score > OfflineConfidencePolicy.HIGH_MIN_SCORE.toFloat()) {
-            return resolveCompositeOrDirect(
-                primary = top1,
-                peers = top5Window.drop(1),
-                bandLabel = "top1_high_confidence",
-                clues = clues,
-                attributes = matchedAttributes,
-                excludedCount = excludedCount,
-                stringFallbackUsed = stringFallbackUsed,
-                traces = traces
-            )
-        }
-
-        // Band 2: Top-1 in [50%, 75%]
-        if (OfflineConfidencePolicy.isAccepted(top1Score)) {
-            if (top1.isCompositeSplit) {
+            // Band 1: Top-1 > 75%
+            if (top1Score > OfflineConfidencePolicy.HIGH_MIN_SCORE.toFloat()) {
                 return resolveCompositeOrDirect(
                     primary = top1,
-                    peers = top5Window.drop(1),
-                    bandLabel = "top1_accepted_composite_split",
+                    peers = compositePeers,
+                    bandLabel = "top1_high_confidence",
                     clues = clues,
                     attributes = matchedAttributes,
                     excludedCount = excludedCount,
@@ -179,64 +159,81 @@ class SoftMaxTaxonomyResolver(
                 )
             }
 
-            val top1Node = top1.resolvedNodes.first()
-            val singleCompetitor = nonOutliers.drop(1).firstOrNull { !it.isCompositeSplit }
-            if (singleCompetitor != null) {
-                val runnerUpNode = singleCompetitor.resolvedNodes.first()
-                val margin = top1Score - singleCompetitor.input.score
-                val neitherIsAncestor = !index.isPrimaryAncestor(top1Node.id, runnerUpNode.id) &&
-                    !index.isPrimaryAncestor(runnerUpNode.id, top1Node.id)
-                if (neitherIsAncestor &&
-                    singleCompetitor.input.score >= COMPETITOR_ROLLUP_MIN_SCORE &&
-                    margin <= TIGHT_CONTEST_MARGIN
-                ) {
-                    val lca = index.lowestCommonAncestor(listOf(top1Node.id, runnerUpNode.id))
-                        ?.let { index.nearestResolvableAncestor(it.id, allowBroadClassFallback = false) }
-                    if (lca != null && lca.depth >= MIN_NARROW_ROLLUP_DEPTH) {
-                        val cladeSupporters = nonOutliers.filter { cand ->
-                            cand.resolvedNodes.all { index.isPrimaryAncestor(lca.id, it.id) }
-                        }
-                        val rolledUpScore = cladeSupporters
-                            .sumOf { it.input.score.toDouble() }
-                            .toFloat()
-                            .coerceIn(top1Score, 1.0f)
-                        return TaxonomicResolutionResult.Accepted(
-                            node = lca,
-                            confidence = rolledUpScore,
-                            reason = "SoftMax(${lca.canonicalName}:${(rolledUpScore * 100).toInt()}% via Top-5 LCA)",
-                            supportingClues = clues,
-                            attributes = matchedAttributes,
-                            diagnostics = buildDiagnostics(
-                                strategy = "top5_tight_contest_lca_rollup",
-                                lcaRolledUpFrom = cladeSupporters.map { it.input.rawLabel },
-                                excludedCount = excludedCount,
-                                stringFallbackUsed = stringFallbackUsed,
+            // Band 2: Top-1 in [50%, 75%]
+            if (OfflineConfidencePolicy.isAccepted(top1Score)) {
+                if (top1.isCompositeSplit) {
+                    return resolveCompositeOrDirect(
+                        primary = top1,
+                        peers = compositePeers,
+                        bandLabel = "top1_accepted_composite_split",
+                        clues = clues,
+                        attributes = matchedAttributes,
+                        excludedCount = excludedCount,
+                        stringFallbackUsed = stringFallbackUsed,
+                        traces = traces
+                    )
+                }
+
+                val top1Node = top1.resolvedNodes.first()
+                val singleCompetitor = nonOutliers.drop(1).firstOrNull { !it.isCompositeSplit }
+                if (singleCompetitor != null) {
+                    val runnerUpNode = singleCompetitor.resolvedNodes.first()
+                    val margin = top1Score - singleCompetitor.input.score
+                    val neitherIsAncestor = !index.isPrimaryAncestor(top1Node.id, runnerUpNode.id) &&
+                        !index.isPrimaryAncestor(runnerUpNode.id, top1Node.id)
+                    if (neitherIsAncestor &&
+                        singleCompetitor.input.score >= COMPETITOR_ROLLUP_MIN_SCORE &&
+                        margin <= TIGHT_CONTEST_MARGIN
+                    ) {
+                        val lca = index.lowestCommonAncestor(listOf(top1Node.id, runnerUpNode.id))
+                            ?.let { index.nearestResolvableAncestor(it.id, allowBroadClassFallback = false) }
+                        if (lca != null && lca.depth >= MIN_NARROW_ROLLUP_DEPTH) {
+                            val cladeSupporters = top5Window.filter { cand ->
+                                cand.resolvedNodes.all { index.isPrimaryAncestor(lca.id, it.id) }
+                            }
+                            val rolledUpScore = cladeSupporters
+                                .sumOf { it.input.score.toDouble() }
+                                .toFloat()
+                                .coerceIn(top1Score, 1.0f)
+                            return TaxonomicResolutionResult.Accepted(
+                                node = lca,
+                                confidence = rolledUpScore,
+                                reason = "SoftMax(${lca.canonicalName}:${(rolledUpScore * 100).toInt()}% via Top-5 LCA)",
+                                supportingClues = clues,
                                 attributes = matchedAttributes,
-                                traces = traces
+                                diagnostics = buildDiagnostics(
+                                    strategy = "top5_tight_contest_lca_rollup",
+                                    lcaRolledUpFrom = cladeSupporters.map { it.input.rawLabel },
+                                    excludedCount = excludedCount,
+                                    stringFallbackUsed = stringFallbackUsed,
+                                    attributes = matchedAttributes,
+                                    traces = traces
+                                )
                             )
-                        )
+                        }
                     }
                 }
-            }
 
-            return TaxonomicResolutionResult.Accepted(
-                node = top1Node,
-                confidence = top1Score,
-                reason = "SoftMax(${top1Node.canonicalName}:${(top1Score * 100).toInt()}%)",
-                supportingClues = clues,
-                attributes = matchedAttributes,
-                diagnostics = buildDiagnostics(
-                    strategy = "top1_accepted_preference",
-                    excludedCount = excludedCount,
-                    stringFallbackUsed = stringFallbackUsed,
+                return TaxonomicResolutionResult.Accepted(
+                    node = top1Node,
+                    confidence = top1Score,
+                    reason = "SoftMax(${top1Node.canonicalName}:${(top1Score * 100).toInt()}%)",
+                    supportingClues = clues,
                     attributes = matchedAttributes,
-                    traces = traces
+                    diagnostics = buildDiagnostics(
+                        strategy = "top1_accepted_preference",
+                        excludedCount = excludedCount,
+                        stringFallbackUsed = stringFallbackUsed,
+                        attributes = matchedAttributes,
+                        traces = traces
+                    )
                 )
-            )
+            }
         }
 
-        // Band 3: Top-1 < 50% -> Uncertain by default; roll up ONLY when multiple Top-5 predictions strongly agree on an eligible clade
-        val lowBandRollup = findCoherentLowConfidenceRollup(top5Window)
+        // Band 3: Top-1 < 50% (or no single taxon >= minSignalThreshold) ->
+        // Roll up ONLY when multiple Top-5 candidates (>= ROLLUP_MEMBER_MIN_SCORE) strongly agree on an eligible clade
+        val lowBandRollup = findCoherentLowConfidenceRollup(rollupWindow)
         if (lowBandRollup != null) {
             return TaxonomicResolutionResult.Accepted(
                 node = lowBandRollup.ancestor,
@@ -255,17 +252,35 @@ class SoftMaxTaxonomyResolver(
             )
         }
 
-        val bestCandidate = if (top1.isCompositeSplit) {
-            index.lowestCommonAncestor(top1.resolvedNodes.map { it.id })
-                ?.let { index.nearestResolvableAncestor(it.id, allowBroadClassFallback = true) }
-        } else {
-            top1.resolvedNodes.first()
+        val bestTaxon = top1 ?: allMappedTaxa.firstOrNull()
+        if (bestTaxon == null) {
+            return TaxonomicResolutionResult.LowConfidence(
+                bestCandidate = null,
+                bestScore = null,
+                reason = if (excludedCount > 0) {
+                    "No active wildlife classification met minimum softmax evidence threshold ($excludedCount non-animal/excluded)."
+                } else {
+                    "No wildlife match reached classifier threshold."
+                },
+                supportingClues = clues,
+                attributes = matchedAttributes,
+                diagnostics = buildDiagnostics(
+                    strategy = "no_active_animal_candidates",
+                    excludedCount = excludedCount,
+                    stringFallbackUsed = stringFallbackUsed,
+                    attributes = matchedAttributes,
+                    traces = traces
+                )
+            )
         }
+
+        val bestCandidate = resolveBestCandidateNode(bestTaxon)
+        val bestScore = bestTaxon.input.score
         return TaxonomicResolutionResult.LowConfidence(
             bestCandidate = bestCandidate,
-            bestScore = top1Score,
+            bestScore = bestScore,
             reason = bestCandidate?.let {
-                "Best candidate '${it.canonicalName}' scored ${(top1Score * 100).toInt()}% (< 50%)"
+                "Best candidate '${it.canonicalName}' scored ${(bestScore * 100).toInt()}% (< 50%)"
             } ?: "No wildlife match reached confidence threshold",
             supportingClues = clues,
             attributes = matchedAttributes,
@@ -278,6 +293,14 @@ class SoftMaxTaxonomyResolver(
             )
         )
     }
+
+    private fun resolveBestCandidateNode(candidate: ActiveTaxonCandidate): ClassificationNode? =
+        if (candidate.isCompositeSplit) {
+            index.lowestCommonAncestor(candidate.resolvedNodes.map { it.id })
+                ?.let { index.nearestResolvableAncestor(it.id, allowBroadClassFallback = true) }
+        } else {
+            candidate.resolvedNodes.firstOrNull()
+        }
 
     private fun resolveCompositeOrDirect(
         primary: ActiveTaxonCandidate,
@@ -450,6 +473,7 @@ class SoftMaxTaxonomyResolver(
 
     companion object {
         const val SOURCE_ID = "imagenet-1k"
+        private const val ROLLUP_MEMBER_MIN_SCORE = 0.05f
         private const val COMPETITOR_ROLLUP_MIN_SCORE = 0.25f
         private const val TIGHT_CONTEST_MARGIN = 0.15f
         private const val MIN_NARROW_ROLLUP_DEPTH = 5

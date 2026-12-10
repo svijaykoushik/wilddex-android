@@ -1447,6 +1447,6 @@ class WildlifeAiService internal constructor(
 
     private companion object {
         const val TAG = "WildlifeAiService"
-        const val MAX_RESULTS = 5
+        const val MAX_RESULTS = 20
     }
 }

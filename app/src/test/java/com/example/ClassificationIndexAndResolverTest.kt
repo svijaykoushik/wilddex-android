@@ -404,4 +404,74 @@ class ClassificationIndexAndResolverTest {
             assertTrue(e.message!!.contains("Unable to open"))
         }
     }
+
+    @Test
+    fun `softmax preserves sub-15 predictions for low-confidence fallback, composite disambiguation, and clade rollup`() {
+        // 1. Sub-15% single animal preserves bestCandidate and bestScore instead of returning null
+        val singleSub15 = softMaxResolver.resolve(
+            listOf(
+                ModelPredictionInput(index = 277, rawLabel = "red fox", score = 0.12f),
+                ModelPredictionInput(index = 0, rawLabel = "tench", score = 0.0f)
+            )
+        )
+        assertTrue(singleSub15 is TaxonomicResolutionResult.LowConfidence)
+        val lowRes = singleSub15 as TaxonomicResolutionResult.LowConfidence
+        assertEquals("wdx:node:red_fox", lowRes.bestCandidate?.id)
+        assertEquals(0.12f, lowRes.bestScore!!, 0.0001f)
+        assertEquals(listOf("Red fox (12%)"), lowRes.supportingClues)
+        assertEquals("uncertain_below_50", lowRes.diagnostics.strategy)
+
+        // 2. Supporting sibling in 0.05..0.15 joins Band 3 clade consensus rollup (44.5% Jay + 9% Magpie -> Corvine bird)
+        val corvidRollup = softMaxResolver.resolve(
+            listOf(
+                ModelPredictionInput(index = 17, rawLabel = "jay", score = 0.445f),
+                ModelPredictionInput(index = 18, rawLabel = "magpie", score = 0.09f)
+            )
+        )
+        assertTrue(corvidRollup is TaxonomicResolutionResult.Accepted)
+        val corvidAccepted = corvidRollup as TaxonomicResolutionResult.Accepted
+        assertEquals("wdx:node:corvine_bird", corvidAccepted.node.id)
+        assertEquals(0.535f, corvidAccepted.confidence, 0.001f)
+
+        // 3. Multiple sibling predictions all below 0.15 roll up when they agree on a narrow eligible clade
+        val allSub15Rollup = softMaxResolver.resolve(
+            listOf(
+                ModelPredictionInput(index = 277, rawLabel = "red fox", score = 0.14f),
+                ModelPredictionInput(index = 278, rawLabel = "kit fox", score = 0.13f),
+                ModelPredictionInput(index = 279, rawLabel = "Arctic fox", score = 0.12f),
+                ModelPredictionInput(index = 280, rawLabel = "grey fox", score = 0.12f)
+            )
+        )
+        assertTrue(allSub15Rollup is TaxonomicResolutionResult.Accepted)
+        val foxClade = allSub15Rollup as TaxonomicResolutionResult.Accepted
+        assertEquals("wdx:node:fox", foxClade.node.id)
+        assertEquals(0.51f, foxClade.confidence, 0.001f)
+
+        // 4. Sub-15% peer still disambiguates a composite split
+        val compositeDisambiguated = softMaxResolver.resolve(
+            listOf(
+                ModelPredictionInput(index = 271, rawLabel = "red wolf", score = 0.80f),
+                ModelPredictionInput(index = 269, rawLabel = "timber wolf", score = 0.10f)
+            )
+        )
+        assertTrue(compositeDisambiguated is TaxonomicResolutionResult.Accepted)
+        assertEquals("wdx:node:red_wolf", (compositeDisambiguated as TaxonomicResolutionResult.Accepted).node.id)
+
+        // 5. Excluded top-5 raw predictions do not starve active animal ranked at #6 (when up to 20 raw predictions passed)
+        val excludedPlusSixthAnimal = softMaxResolver.resolve(
+            listOf(
+                ModelPredictionInput(index = 859, rawLabel = "toaster", score = 0.18f),
+                ModelPredictionInput(index = 508, rawLabel = "computer keyboard", score = 0.15f),
+                ModelPredictionInput(index = 620, rawLabel = "laptop", score = 0.12f),
+                ModelPredictionInput(index = 527, rawLabel = "desktop computer", score = 0.11f),
+                ModelPredictionInput(index = 664, rawLabel = "monitor", score = 0.10f),
+                ModelPredictionInput(index = 277, rawLabel = "red fox", score = 0.09f)
+            )
+        )
+        assertTrue(excludedPlusSixthAnimal is TaxonomicResolutionResult.LowConfidence)
+        val sixthLow = excludedPlusSixthAnimal as TaxonomicResolutionResult.LowConfidence
+        assertEquals("wdx:node:red_fox", sixthLow.bestCandidate?.id)
+        assertEquals(0.09f, sixthLow.bestScore!!, 0.0001f)
+        assertEquals(5, sixthLow.diagnostics.excludedPredictionCount)
+    }
 }
