@@ -38,7 +38,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -158,6 +157,9 @@ class WildDexViewModel(
             authSessionPrefsJob = viewModelScope.launch {
                 repository.recordSignedInSession(startingUid)
             }
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            aiService.preloadOfflineResources()
         }
     }
 
@@ -384,7 +386,6 @@ class WildDexViewModel(
                     "Preparing ${activeModel.displayName} scan..."
                 }
                 ScanTraceStore.d(TAG, "UI state -> Identifying (stage='$initialStage')", traceId)
-                val previewStartMs = SystemClock.elapsedRealtime()
                 _scannerState.value = ScannerUiState.Identifying(
                     photoUri = uriString,
                     previewBitmap = bitmap,
@@ -416,14 +417,6 @@ class WildDexViewModel(
                     )
                 }
 
-                if (!useOnlineFallback) {
-                    val previewElapsedMs = SystemClock.elapsedRealtime() - previewStartMs
-                    val remainingMs = PREPROCESSING_PREVIEW_MIN_MS - previewElapsedMs
-                    if (remainingMs > 0L) {
-                        delay(remainingMs)
-                    }
-                }
-
                 val elapsedMs = SystemClock.elapsedRealtime() - scanStartMs
                 when (result) {
                     is WildlifeScanResult.Identified -> {
@@ -434,7 +427,7 @@ class WildDexViewModel(
                         ScanTraceStore.i(
                             TAG,
                             "Scan identified '${discovered.commonName}' (${discovered.speciesKey}) " +
-                                "via ${discovered.aiSource ?: "UNKNOWN"} in ${elapsedMs}ms",
+                                "via ${discovered.aiSource ?: "UNKNOWN"} (totalScan=${elapsedMs}ms)",
                             traceId
                         )
                         if (shortcutPrefs.value.showScannerTips) {
@@ -488,7 +481,7 @@ class WildDexViewModel(
                     is WildlifeScanResult.LowConfidenceOffline -> {
                         ScanTraceStore.w(
                             TAG,
-                            "UI state -> LowConfidenceOffline (score=${result.bestConfidenceScore}) after ${elapsedMs}ms",
+                            "UI state -> LowConfidenceOffline (score=${result.bestConfidenceScore}, totalScan=${elapsedMs}ms)",
                             traceId
                         )
                         _scannerState.value = ScannerUiState.Error(
@@ -503,7 +496,7 @@ class WildDexViewModel(
                     is WildlifeScanResult.Error -> {
                         ScanTraceStore.w(
                             TAG,
-                            "UI state -> Error (title='${result.title}') after ${elapsedMs}ms: ${result.message}",
+                            "UI state -> Error (title='${result.title}', totalScan=${elapsedMs}ms): ${result.message}",
                             traceId
                         )
                         _scannerState.value = ScannerUiState.Error(
@@ -604,8 +597,9 @@ class WildDexViewModel(
 
     fun selectActiveVisionModel(model: OfflineVisionModel) {
         if (visionPackManager.setActiveModel(model)) {
-            viewModelScope.launch {
+            viewModelScope.launch(Dispatchers.IO) {
                 aiService.releaseVisionClassifier()
+                aiService.preloadOfflineResources()
             }
             _snackbarEvents.tryEmit(
                 SnackbarNotification("Equipped ${model.shortBadgeLabel} for offline scans!")
@@ -671,7 +665,11 @@ class WildDexViewModel(
                     )
                     return@launch
                 }
-                val result = aiService.runVisionBenchmark(sampleBitmap)
+                val result = aiService.runVisionBenchmark(
+                    sampleBitmap = sampleBitmap,
+                    threadCounts = listOf(1, 2, 4),
+                    includeAllInstalledPacks = true
+                )
                 visionPackManager.setBenchmarkState(result)
             } catch (e: CancellationException) {
                 visionPackManager.setBenchmarkState(VisionBenchmarkState.Idle)
@@ -954,7 +952,6 @@ class WildDexViewModel(
 
     companion object {
         private const val TAG = "WildDexViewModel"
-        private const val PREPROCESSING_PREVIEW_MIN_MS = 1250L
         const val PENDING_DISCOVERY_ROUTE_ID = "__pending_discovery__"
     }
 }

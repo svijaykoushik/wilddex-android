@@ -246,7 +246,7 @@ dependencies {
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.coroutines.core)
   // implementation(libs.litertlm.android)
-  implementation(libs.mediapipe.tasks.vision)
+  implementation(libs.litert)
   implementation(libs.mlkit.image.labeling)
   // implementation(libs.logging.interceptor)
   // implementation(libs.moshi.kotlin)

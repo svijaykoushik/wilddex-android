@@ -148,9 +148,20 @@ sealed interface VisionPackState {
     data class Error(val message: String) : VisionPackState
 }
 
+data class ThreadBenchmarkResult(
+    val packId: VisionPackId,
+    val engineLabel: String,
+    val numThreads: Int,
+    val modelLoadMs: Long,
+    val avgMs: Long,
+    val minMs: Long,
+    val maxMs: Long,
+    val topPrediction: String
+)
+
 sealed interface VisionBenchmarkState {
     data object Idle : VisionBenchmarkState
-    data class Running(val engineLabel: String) : VisionBenchmarkState
+    data class Running(val engineLabel: String, val progressNote: String? = null) : VisionBenchmarkState
     data class Completed(
         val engineLabel: String,
         val avgMs: Long,
@@ -158,7 +169,9 @@ sealed interface VisionBenchmarkState {
         val maxMs: Long,
         val topPrediction: String,
         val ramDeltaMb: Float,
-        val passedTarget: Boolean
+        val passedTarget: Boolean,
+        val threadSweepResults: List<ThreadBenchmarkResult> = emptyList(),
+        val skippedPacksNote: String? = null
     ) : VisionBenchmarkState
     data class Failed(val message: String) : VisionBenchmarkState
 }
@@ -393,6 +406,21 @@ class OfflineVisionPackManager(context: Context) {
 
     fun readyPackForScan(traceId: String? = null): ReadyVisionPack? =
         (activeScanTarget(traceId) as? ActiveOfflineScanTarget.VisionPackReady)?.pack
+
+    fun readyPackForId(packId: VisionPackId): ReadyVisionPack? {
+        val state = _catalogState.value.packs[packId]
+        if (state is VisionPackState.Ready) {
+            val stateFile = File(state.modelPath)
+            if (stateFile.exists() && stateFile.length() >= packId.minValidBytes) {
+                return ReadyVisionPack(packId, state.modelPath, state.sizeBytes)
+            }
+        }
+        val diskFile = packFileFor(packId)
+        if (diskFile.exists() && diskFile.length() >= packId.minValidBytes) {
+            return ReadyVisionPack(packId, diskFile.absolutePath, diskFile.length())
+        }
+        return null
+    }
 
     fun startDownload(packId: VisionPackId, isAuthenticated: Boolean = true): Boolean {
         if (downloadJobs[packId]?.isActive == true) return true

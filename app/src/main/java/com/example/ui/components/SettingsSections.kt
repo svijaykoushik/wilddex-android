@@ -825,6 +825,32 @@ internal fun OnDeviceBenchmarkPanel(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                            if (benchmarkState.threadSweepResults.isNotEmpty()) {
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(vertical = 4.dp),
+                                    color = accent.copy(alpha = 0.25f)
+                                )
+                                Text(
+                                    text = "Thread Sweep (Scout & Ranger)",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = accent
+                                )
+                                benchmarkState.threadSweepResults.forEach { row ->
+                                    Text(
+                                        text = "${row.engineLabel} (${row.numThreads}T): avg ${row.avgMs} ms (min ${row.minMs} ms, load ${row.modelLoadMs} ms) • ${row.topPrediction}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                            }
+                            benchmarkState.skippedPacksNote?.let { note ->
+                                Text(
+                                    text = note,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                     }
                 }
