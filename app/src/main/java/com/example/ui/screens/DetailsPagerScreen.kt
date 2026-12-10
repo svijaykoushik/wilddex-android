@@ -34,7 +34,8 @@ import com.example.util.VoiceNarrator
 internal fun resolveCreatureDeckIds(
     initialCreatureId: String,
     filteredCreatures: List<SpeciesEntry>,
-    creaturesState: UiState<List<SpeciesEntry>>
+    creaturesState: UiState<List<SpeciesEntry>>,
+    hasDirectMatch: Boolean = false
 ): List<String> {
     if (initialCreatureId == WildDexViewModel.PENDING_DISCOVERY_ROUTE_ID) {
         return listOf(WildDexViewModel.PENDING_DISCOVERY_ROUTE_ID)
@@ -49,6 +50,9 @@ internal fun resolveCreatureDeckIds(
         .orEmpty()
     if (initialCreatureId in allIds) {
         return allIds
+    }
+    if (hasDirectMatch && initialCreatureId.isNotBlank()) {
+        return listOf(initialCreatureId)
     }
     return emptyList()
 }
@@ -67,6 +71,7 @@ fun DetailsPagerScreen(
     onReleaseCreature: (SpeciesEntry) -> Unit,
     onOpenSettings: () -> Unit,
     isActionInProgress: Boolean = false,
+    onEnsureCreatureLoaded: (suspend (String) -> SpeciesEntry?)? = null,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -84,22 +89,51 @@ fun DetailsPagerScreen(
         }
     }
 
+    var directLoadedSpecies by remember(initialCreatureId) { mutableStateOf<SpeciesEntry?>(null) }
+    val resolveSpecies: (String) -> SpeciesEntry? = { id ->
+        onResolveSpecies(id) ?: directLoadedSpecies?.takeIf { it.id == id }
+    }
+
     var deckIds by remember(initialCreatureId) {
         mutableStateOf(
             resolveCreatureDeckIds(
                 initialCreatureId = initialCreatureId,
                 filteredCreatures = filteredCreatures,
-                creaturesState = creaturesState
+                creaturesState = creaturesState,
+                hasDirectMatch = resolveSpecies(initialCreatureId) != null
             )
         )
     }
 
-    LaunchedEffect(initialCreatureId, filteredCreatures, creaturesState) {
+    var isResolvingCreature by remember(initialCreatureId) {
+        mutableStateOf(
+            deckIds.isEmpty() &&
+                onEnsureCreatureLoaded != null &&
+                initialCreatureId != WildDexViewModel.PENDING_DISCOVERY_ROUTE_ID
+        )
+    }
+
+    LaunchedEffect(initialCreatureId, onEnsureCreatureLoaded) {
+        if (initialCreatureId == WildDexViewModel.PENDING_DISCOVERY_ROUTE_ID ||
+            onEnsureCreatureLoaded == null
+        ) {
+            isResolvingCreature = false
+            return@LaunchedEffect
+        }
+        if (deckIds.isEmpty()) {
+            isResolvingCreature = true
+            directLoadedSpecies = onEnsureCreatureLoaded(initialCreatureId)
+        }
+        isResolvingCreature = false
+    }
+
+    LaunchedEffect(initialCreatureId, filteredCreatures, creaturesState, directLoadedSpecies) {
         if (deckIds.isEmpty()) {
             val resolved = resolveCreatureDeckIds(
                 initialCreatureId = initialCreatureId,
                 filteredCreatures = filteredCreatures,
-                creaturesState = creaturesState
+                creaturesState = creaturesState,
+                hasDirectMatch = resolveSpecies(initialCreatureId) != null
             )
             if (resolved.isNotEmpty()) {
                 deckIds = resolved
@@ -134,6 +168,8 @@ fun DetailsPagerScreen(
     }
 
     if (deckIds.isEmpty()) {
+        val isStillLoading = (creaturesState is UiState.Loading || isResolvingCreature) &&
+            initialCreatureId != WildDexViewModel.PENDING_DISCOVERY_ROUTE_ID
         Column(
             modifier = modifier
                 .fillMaxSize()
@@ -141,7 +177,7 @@ fun DetailsPagerScreen(
         ) {
             WildDexTopBar(
                 title = "Creature Card",
-                subtitle = if (creaturesState is UiState.Loading) "Loading..." else "Entry not found",
+                subtitle = if (isStillLoading) "Loading..." else "Entry not found",
                 onSettingsClick = onOpenSettings,
                 onBackClick = {
                     voiceNarrator.stop()
@@ -149,9 +185,7 @@ fun DetailsPagerScreen(
                 },
                 backLabel = "Back"
             )
-            if (creaturesState is UiState.Loading &&
-                initialCreatureId != WildDexViewModel.PENDING_DISCOVERY_ROUTE_ID
-            ) {
+            if (isStillLoading) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
@@ -189,7 +223,7 @@ fun DetailsPagerScreen(
     }
 
     val currentIndex = pagerState.currentPage.coerceIn(0, deckIds.lastIndex)
-    val currentSpecies = onResolveSpecies(deckIds[currentIndex])
+    val currentSpecies = resolveSpecies(deckIds[currentIndex])
 
     Column(
         modifier = modifier
@@ -231,7 +265,7 @@ fun DetailsPagerScreen(
                     .fillMaxSize()
                     .testTag("creature_card_pager")
             ) { pageIndex ->
-                val pageSpecies = onResolveSpecies(deckIds[pageIndex])
+                val pageSpecies = resolveSpecies(deckIds[pageIndex])
                 if (pageSpecies == null) {
                     MissingCreatureCard(
                         onBack = {

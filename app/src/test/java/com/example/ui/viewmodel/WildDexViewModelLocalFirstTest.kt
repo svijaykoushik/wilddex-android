@@ -191,11 +191,19 @@ class WildDexViewModelLocalFirstTest {
         }
 
         val navigatedDeferred = CompletableDeferred<String>()
+        var immediateResolvedFromState: String? = null
+        var immediateStateHasSaved = false
         viewModel.scanPhoto(context, Uri.fromFile(photoFile)) { routeId ->
+            immediateResolvedFromState = viewModel.findCreatureForDetails(routeId)?.commonName
+            immediateStateHasSaved = (viewModel.creaturesState.value as? UiState.Success)
+                ?.data
+                ?.any { it.id == routeId } == true
             navigatedDeferred.complete(routeId)
         }
 
         val navigatedId = withTimeout(10_000L) { navigatedDeferred.await() }
+        assertTrue("creaturesState must contain $navigatedId before opening Details", immediateStateHasSaved)
+        assertEquals("Domestic Dog", immediateResolvedFromState)
         val afterAutoSave = withTimeout(5_000L) {
             viewModel.creaturesState.first { it is UiState.Success && it.data.isNotEmpty() }
         } as UiState.Success
@@ -206,6 +214,34 @@ class WildDexViewModelLocalFirstTest {
 
         collector.cancel()
         prefsCollector.cancel()
+    }
+
+    @Test
+    fun `manual catch resolves newly saved creature immediately at navigation callback before Room Flow catches up`() = runBlocking {
+        val collector = launch { viewModel.creaturesState.collect() }
+        withTimeout(5_000L) {
+            viewModel.creaturesState.first { it is UiState.Success }
+        }
+
+        viewModel.trySampleCreature { }
+        val pending = viewModel.pendingDiscovery.value!!
+
+        val caughtDeferred = CompletableDeferred<String>()
+        var immediateStateHasSaved = false
+        var immediateFoundName: String? = null
+        viewModel.catchCreature(pending) { savedId ->
+            immediateFoundName = viewModel.findCreatureForDetails(savedId)?.commonName
+            immediateStateHasSaved = (viewModel.creaturesState.value as? UiState.Success)
+                ?.data
+                ?.any { it.id == savedId } == true
+            caughtDeferred.complete(savedId)
+        }
+
+        val savedId = withTimeout(5_000L) { caughtDeferred.await() }
+        assertTrue("creaturesState must already contain $savedId when catchCreature opens Details", immediateStateHasSaved)
+        assertEquals(pending.commonName, immediateFoundName)
+        assertNotNull(viewModel.ensureCreatureForDetails(savedId))
+        collector.cancel()
     }
 
     @Test

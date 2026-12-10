@@ -9,8 +9,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
@@ -265,5 +268,95 @@ class SwipeNavigationTest {
         composeTestRule.onNodeWithTag("creature_card_pager").performTouchInput { up() }
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithText("Card 1 of 3 • Caught in My WildDex").assertIsDisplayed()
+    }
+
+    @Test
+    fun `details pager renders direct match immediately even when creaturesState has not yet emitted saved id`() {
+        val fox = sampleSpecies("id_new_fox", "Red Fox", "red_fox")
+
+        composeTestRule.setContent {
+            AppTheme {
+                DetailsPagerScreen(
+                    initialCreatureId = "id_new_fox",
+                    creaturesState = UiState.Success(emptyList()),
+                    filteredCreatures = emptyList(),
+                    onResolveSpecies = { id -> fox.takeIf { it.id == id } },
+                    onBack = {},
+                    onGoToScanner = {},
+                    onCatchCreature = {},
+                    onToggleFavorite = {},
+                    onRenameCreature = { _, _ -> },
+                    onReleaseCreature = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+
+        composeTestRule.waitForIdle()
+        composeTestRule.onAllNodesWithText("Red Fox").onFirst().assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("This Creature Was Released or Moved").assertCountEquals(0)
+    }
+
+    @Test
+    fun `details pager waits for direct DB fetch before showing missing creature card and renders fetched capture`() {
+        val deferred = kotlinx.coroutines.CompletableDeferred<SpeciesEntry?>()
+        var sawReleasedMessageDuringLoad = false
+
+        composeTestRule.setContent {
+            AppTheme {
+                DetailsPagerScreen(
+                    initialCreatureId = "id_async_fox",
+                    creaturesState = UiState.Success(emptyList()),
+                    filteredCreatures = emptyList(),
+                    onResolveSpecies = { null },
+                    onBack = {},
+                    onGoToScanner = {},
+                    onCatchCreature = {},
+                    onToggleFavorite = {},
+                    onRenameCreature = { _, _ -> },
+                    onReleaseCreature = {},
+                    onOpenSettings = {},
+                    onEnsureCreatureLoaded = { deferred.await() }
+                )
+            }
+        }
+
+        composeTestRule.waitForIdle()
+        if (composeTestRule.onAllNodesWithText("This Creature Was Released or Moved").fetchSemanticsNodes().isNotEmpty()) {
+            sawReleasedMessageDuringLoad = true
+        }
+        composeTestRule.onNodeWithText("Loading...").assertIsDisplayed()
+
+        deferred.complete(sampleSpecies("id_async_fox", "Arctic Fox", "arctic_fox"))
+        composeTestRule.waitForIdle()
+
+        assertTrue("MissingCreatureCard must never appear while resolving capture", !sawReleasedMessageDuringLoad)
+        composeTestRule.onAllNodesWithText("Arctic Fox").onFirst().assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("This Creature Was Released or Moved").assertCountEquals(0)
+    }
+
+    @Test
+    fun `details pager shows released card only after ensure lookup confirms creature does not exist`() {
+        composeTestRule.setContent {
+            AppTheme {
+                DetailsPagerScreen(
+                    initialCreatureId = "missing_id",
+                    creaturesState = UiState.Success(emptyList()),
+                    filteredCreatures = emptyList(),
+                    onResolveSpecies = { null },
+                    onBack = {},
+                    onGoToScanner = {},
+                    onCatchCreature = {},
+                    onToggleFavorite = {},
+                    onRenameCreature = { _, _ -> },
+                    onReleaseCreature = {},
+                    onOpenSettings = {},
+                    onEnsureCreatureLoaded = { null }
+                )
+            }
+        }
+
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("This Creature Was Released or Moved").assertIsDisplayed()
     }
 }

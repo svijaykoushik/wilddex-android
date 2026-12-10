@@ -514,6 +514,7 @@ fun WildDexApp(
                             pendingDiscovery
                         } else {
                             (creaturesState as? UiState.Success)?.data?.firstOrNull { it.id == id }
+                                ?: viewModel.findCreatureForDetails(id)
                         }
                     },
                     onBack = { navController.navigateUp() },
@@ -533,7 +534,8 @@ fun WildDexApp(
                         }
                     },
                     onOpenSettings = { showSettingsSheet = true },
-                    isActionInProgress = isCreatureActionInProgress
+                    isActionInProgress = isCreatureActionInProgress,
+                    onEnsureCreatureLoaded = viewModel::ensureCreatureForDetails
                 )
             }
         }

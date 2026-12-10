@@ -40,6 +40,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -53,6 +54,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 sealed interface UiState<out T> {
@@ -116,6 +118,11 @@ private data class ReleasedSnapshotRecord(
     val snapshot: LocalSightingEntity
 )
 
+private data class CachedSavedCreature(
+    val ownerUid: String?,
+    val entry: SpeciesEntry
+)
+
 class WildDexViewModel(
     private val repository: WildDexRepository,
     private val aiService: WildlifeAiService,
@@ -141,6 +148,7 @@ class WildDexViewModel(
     val syncStatus: StateFlow<SyncStatus> = repository.syncStatusFlow
 
     private val creaturesRetryTrigger = MutableStateFlow(0)
+    private val _recentlySavedCreatures = MutableStateFlow<Map<String, CachedSavedCreature>>(emptyMap())
     private var authSessionPrefsJob: Job? = null
 
     init {
@@ -157,6 +165,7 @@ class WildDexViewModel(
         val normalized = userId?.takeIf { it.isNotBlank() }
         if (normalized == _activeUserId.value) return
         lastReleasedRecord = null
+        _recentlySavedCreatures.value = emptyMap()
         _activeUserId.value = normalized
         repository.setActiveAccount(normalized)
         if (normalized != null) {
@@ -186,12 +195,20 @@ class WildDexViewModel(
         creaturesRetryTrigger
     ) { uid, _ -> uid }
         .flatMapLatest { uid ->
-            repository
-                .observeCreatures(uid)
-                .map<List<SpeciesEntry>, UiState<List<SpeciesEntry>>> { list ->
-                    val sorted = list.sortedByDescending { it.capturedAt ?: it.createdAt ?: Timestamp(0, 0) }
-                    UiState.Success(sorted)
-                }
+            combine(
+                repository.observeCreatures(uid),
+                _recentlySavedCreatures
+            ) { list, recentMap ->
+                val existingIds = list.asSequence().map { it.id }.toHashSet()
+                val pendingLocal = recentMap.values
+                    .asSequence()
+                    .filter { it.ownerUid == uid && it.entry.id !in existingIds }
+                    .map { it.entry }
+                    .toList()
+                val merged = if (pendingLocal.isEmpty()) list else list + pendingLocal
+                val sorted = merged.sortedByDescending { it.capturedAt ?: it.createdAt ?: Timestamp(0, 0) }
+                UiState.Success(sorted) as UiState<List<SpeciesEntry>>
+            }
                 .catch { error ->
                     if (error is CancellationException) throw error
                     Log.w(TAG, "Error observing WildDex creatures", error)
@@ -427,10 +444,12 @@ class WildDexViewModel(
                         }
                         if (shortcutPrefs.value.autoSaveScans) {
                             ScanTraceStore.d(TAG, "Auto-save enabled; saving creature locally", traceId)
-                            val saveResult = repository.saveCreature(_activeUserId.value, discovered)
+                            val activeUid = _activeUserId.value
+                            val saveResult = repository.saveCreatureEntry(activeUid, discovered)
                             saveResult.fold(
-                                onSuccess = { savedId ->
-                                    ScanTraceStore.i(TAG, "Auto-saved creature id=$savedId; navigating to Details", traceId)
+                                onSuccess = { savedEntry ->
+                                    cacheSavedCreatureAndAwaitVisible(activeUid, savedEntry)
+                                    ScanTraceStore.i(TAG, "Auto-saved creature id=${savedEntry.id}; navigating to Details", traceId)
                                     _scannerState.value = ScannerUiState.MatchFound(
                                         creatureName = discovered.commonName,
                                         aiSource = discovered.engineSource
@@ -439,7 +458,7 @@ class WildDexViewModel(
                                         SnackbarNotification("Caught ${discovered.commonName} to your ${AppConfig.APP_NAME}!")
                                     )
                                     maybeOfferPostFirstSightingSignIn(discovered.commonName)
-                                    onOpenDetails(savedId)
+                                    onOpenDetails(savedEntry.id)
                                 },
                                 onFailure = { err ->
                                     ScanTraceStore.w(
@@ -679,8 +698,45 @@ class WildDexViewModel(
         if (creatureId == PENDING_DISCOVERY_ROUTE_ID) {
             return _pendingDiscovery.value
         }
-        val list = (creaturesState.value as? UiState.Success)?.data ?: return null
-        return list.firstOrNull { it.id == creatureId }
+        val list = (creaturesState.value as? UiState.Success)?.data
+        val fromList = list?.firstOrNull { it.id == creatureId }
+        if (fromList != null) return fromList
+        val cached = _recentlySavedCreatures.value[creatureId]
+        return if (cached != null && cached.ownerUid == _activeUserId.value) {
+            cached.entry
+        } else {
+            null
+        }
+    }
+
+    suspend fun ensureCreatureForDetails(creatureId: String): SpeciesEntry? {
+        findCreatureForDetails(creatureId)?.let { return it }
+        if (creatureId.isBlank() || creatureId == PENDING_DISCOVERY_ROUTE_ID) return null
+        val activeUid = _activeUserId.value
+        val fetched = repository.getCreatureById(activeUid, creatureId) ?: return null
+        cacheSavedCreature(activeUid, fetched)
+        return fetched
+    }
+
+    private fun cacheSavedCreature(activeUid: String?, savedEntry: SpeciesEntry) {
+        if (savedEntry.id.isBlank()) return
+        _recentlySavedCreatures.update { current ->
+            val trimmed = if (current.size >= 16) {
+                current.entries.drop(current.size - 15).associate { it.key to it.value }
+            } else {
+                current
+            }
+            trimmed + (savedEntry.id to CachedSavedCreature(ownerUid = activeUid, entry = savedEntry))
+        }
+    }
+
+    private suspend fun cacheSavedCreatureAndAwaitVisible(activeUid: String?, savedEntry: SpeciesEntry) {
+        cacheSavedCreature(activeUid, savedEntry)
+        withTimeoutOrNull(250L) {
+            creaturesState.first { state ->
+                state is UiState.Success && state.data.any { it.id == savedEntry.id }
+            }
+        }
     }
 
     fun catchCreature(entry: SpeciesEntry, onCaughtId: (String) -> Unit) {
@@ -688,17 +744,19 @@ class WildDexViewModel(
         viewModelScope.launch {
             _isCreatureActionInProgress.value = true
             try {
-                val result = repository.saveCreature(_activeUserId.value, entry)
+                val activeUid = _activeUserId.value
+                val result = repository.saveCreatureEntry(activeUid, entry)
                 result.fold(
-                    onSuccess = { savedId ->
-                        if (_pendingDiscovery.value?.speciesKey == entry.speciesKey) {
-                            _pendingDiscovery.value = null
-                        }
+                    onSuccess = { savedEntry ->
+                        cacheSavedCreatureAndAwaitVisible(activeUid, savedEntry)
                         _snackbarEvents.tryEmit(
                             SnackbarNotification("${entry.commonName} caught and saved to your ${AppConfig.APP_NAME}!")
                         )
                         maybeOfferPostFirstSightingSignIn(entry.commonName)
-                        onCaughtId(savedId)
+                        onCaughtId(savedEntry.id)
+                        if (_pendingDiscovery.value?.speciesKey == entry.speciesKey) {
+                            _pendingDiscovery.value = null
+                        }
                     },
                     onFailure = {
                         _snackbarEvents.tryEmit(
@@ -731,6 +789,10 @@ class WildDexViewModel(
             val result = repository.toggleFavorite(_activeUserId.value, entry.id, nextFavorite)
             result.fold(
                 onSuccess = {
+                    _recentlySavedCreatures.update { current ->
+                        val existing = current[entry.id] ?: return@update current
+                        current + (entry.id to existing.copy(entry = existing.entry.copy(favorite = nextFavorite)))
+                    }
                     val label = if (nextFavorite) "Added ${entry.commonName} to Favorites" else "Removed ${entry.commonName} from Favorites"
                     _snackbarEvents.tryEmit(SnackbarNotification(label))
                 },
@@ -758,6 +820,10 @@ class WildDexViewModel(
             val result = repository.renameCreature(_activeUserId.value, entry.id, trimmed, entry.favorite)
             result.fold(
                 onSuccess = {
+                    _recentlySavedCreatures.update { current ->
+                        val existing = current[entry.id] ?: return@update current
+                        current + (entry.id to existing.copy(entry = existing.entry.copy(commonName = trimmed)))
+                    }
                     _snackbarEvents.tryEmit(SnackbarNotification("Renamed to $trimmed"))
                 },
                 onFailure = {
@@ -784,6 +850,7 @@ class WildDexViewModel(
                 val result = repository.releaseCreature(activeUid, entry.id)
                 result.fold(
                     onSuccess = { releasedSnapshot ->
+                        _recentlySavedCreatures.update { it - entry.id }
                         lastReleasedRecord = ReleasedSnapshotRecord(
                             ownerUid = activeUid,
                             snapshot = releasedSnapshot
@@ -819,6 +886,7 @@ class WildDexViewModel(
             val result = repository.restoreReleasedCreature(currentUid, record.snapshot)
             result.fold(
                 onSuccess = { restored ->
+                    cacheSavedCreature(currentUid, restored.toSpeciesEntry())
                     _snackbarEvents.tryEmit(
                         SnackbarNotification("Restored ${restored.commonName} to your ${AppConfig.APP_NAME}!")
                     )

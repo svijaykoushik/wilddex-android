@@ -79,10 +79,16 @@ class WildDexRepository(
     suspend fun countVisibleSightings(activeUid: String?): Int =
         localSightingsStore.countVisibleSightings(activeUid)
 
-    suspend fun saveCreature(activeUid: String?, entry: SpeciesEntry): Result<String> = try {
+    suspend fun getCreatureById(activeUid: String?, creatureId: String): SpeciesEntry? =
+        localSightingsStore.getSightingById(creatureId, activeUid)?.toSpeciesEntry()
+
+    suspend fun saveCreature(activeUid: String?, entry: SpeciesEntry): Result<String> =
+        saveCreatureEntry(activeUid, entry).map { it.id }
+
+    suspend fun saveCreatureEntry(activeUid: String?, entry: SpeciesEntry): Result<SpeciesEntry> = try {
         val saved = localSightingsStore.saveNewSighting(entry = entry, activeUid = activeUid)
         syncCoordinator?.requestSync(activeUid)
-        Result.success(saved.localId)
+        Result.success(saved.toSpeciesEntry())
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
