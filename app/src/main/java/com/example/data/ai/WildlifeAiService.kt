@@ -47,6 +47,7 @@ import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import org.tensorflow.lite.DataType
 import org.tensorflow.lite.Interpreter
+import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.RandomAccessFile
 import java.nio.ByteBuffer
@@ -55,7 +56,7 @@ import java.nio.MappedByteBuffer
 import java.nio.channels.FileChannel
 import java.util.Locale
 import java.util.concurrent.Executors
-import java.util.zip.ZipFile
+import java.util.zip.ZipInputStream
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.math.max
@@ -161,16 +162,51 @@ internal fun extractTopKPredictions(
     return results
 }
 
-internal fun loadLabelsFromModelZip(modelFile: File): List<String> {
-    ZipFile(modelFile).use { zipFile ->
-        val entry = zipFile.getEntry("labels_without_background.txt")
-            ?: throw IllegalStateException("Missing 'labels_without_background.txt' in ${modelFile.name}")
-        return zipFile.getInputStream(entry).bufferedReader(Charsets.UTF_8).use { reader ->
-            reader.readLines()
-                .map { it.trim() }
-                .filter { it.isNotEmpty() }
+private fun findZipLocalFileHeaderOffset(bytes: ByteArray): Int {
+    val limit = bytes.size - 4
+    for (i in 0..limit) {
+        if (bytes[i] == 0x50.toByte() &&
+            bytes[i + 1] == 0x4B.toByte() &&
+            bytes[i + 2] == 0x03.toByte() &&
+            bytes[i + 3] == 0x04.toByte()
+        ) {
+            return i
         }
     }
+    return -1
+}
+
+internal fun loadLabelsFromModelZip(modelFile: File): List<String> {
+    if (!modelFile.exists() || !modelFile.isFile) {
+        throw IllegalStateException("Model file does not exist: ${modelFile.absolutePath}")
+    }
+    val bytes = modelFile.readBytes()
+    val lfhOffset = findZipLocalFileHeaderOffset(bytes)
+    if (lfhOffset < 0) {
+        throw IllegalStateException(
+            "Missing ZIP local file header signature (50 4B 03 04) in ${modelFile.name}"
+        )
+    }
+
+    ZipInputStream(ByteArrayInputStream(bytes, lfhOffset, bytes.size - lfhOffset)).use { zipStream ->
+        while (true) {
+            val entry = zipStream.nextEntry ?: break
+            if (!entry.isDirectory &&
+                (entry.name == "labels_without_background.txt" || entry.name.endsWith("/labels_without_background.txt"))
+            ) {
+                val rawContent = zipStream.readBytes().toString(Charsets.UTF_8)
+                val labels = rawContent
+                    .split('\n')
+                    .map { it.trimEnd('\r').trim() }
+                    .dropLastWhile { it.isEmpty() }
+                if (labels.isEmpty()) {
+                    throw IllegalStateException("'labels_without_background.txt' is empty in ${modelFile.name}")
+                }
+                return labels
+            }
+        }
+    }
+    throw IllegalStateException("Missing 'labels_without_background.txt' in ${modelFile.name}")
 }
 
 internal fun writeArgbBitmapToRgbByteBuffer(

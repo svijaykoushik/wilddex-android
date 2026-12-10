@@ -180,28 +180,65 @@ class LiteRtInferenceAndPreloadTest {
     }
 
     @Test
-    fun `loadLabelsFromModelZip reads labels_without_background from appended zip in tflite file`() {
+    fun `loadLabelsFromModelZip reads labels_without_background after non-zip prefix bytes without shifting label positions`() {
         val tempFile = File(context.cacheDir, "mock_model_${System.nanoTime()}.tflite")
         try {
             val zipBytes = ByteArrayOutputStream().use { baos ->
                 ZipOutputStream(baos).use { zos ->
+                    zos.putNextEntry(ZipEntry("metadata.json"))
+                    zos.write("{}".toByteArray(Charsets.UTF_8))
+                    zos.closeEntry()
+
                     zos.putNextEntry(ZipEntry("labels_without_background.txt"))
-                    zos.write("tench\ngoldfish\nred fox\n".toByteArray(Charsets.UTF_8))
+                    // Include an interior blank line to verify positions are preserved (index 2 stays "red fox")
+                    zos.write("tench\n\nred fox\nEgyptian cat\n".toByteArray(Charsets.UTF_8))
                     zos.closeEntry()
                 }
                 baos.toByteArray()
             }
             FileOutputStream(tempFile).use { fos ->
-                // Simulate TFLite FlatBuffer prefix bytes before the metadata ZIP archive
+                // Simulate non-zip TFLite FlatBuffer prefix bytes before the embedded ZIP archive
                 fos.write(byteArrayOf(0x1C, 0x00, 0x00, 0x00, 'T'.code.toByte(), 'F'.code.toByte(), 'L'.code.toByte(), '3'.code.toByte()))
-                fos.write(ByteArray(128))
+                fos.write(ByteArray(256) { idx -> ((idx * 31 + 7) and 0xFF).toByte() })
                 fos.write(zipBytes)
             }
 
             val labels = loadLabelsFromModelZip(tempFile)
-            assertEquals(listOf("tench", "goldfish", "red fox"), labels)
+            assertEquals(listOf("tench", "", "red fox", "Egyptian cat"), labels)
+            assertEquals("red fox", labels[2])
         } finally {
             tempFile.delete()
+        }
+    }
+
+    @Test
+    fun `loadLabelsFromModelZip fails with clear error when zip header or labels file is missing`() {
+        val noZipFile = File(context.cacheDir, "no_zip_${System.nanoTime()}.tflite")
+        val missingLabelsFile = File(context.cacheDir, "missing_labels_${System.nanoTime()}.tflite")
+        try {
+            noZipFile.writeBytes(byteArrayOf(0x1C, 0x00, 0x00, 0x00, 'T'.code.toByte(), 'F'.code.toByte(), 'L'.code.toByte(), '3'.code.toByte()))
+            val noZipError = runCatching { loadLabelsFromModelZip(noZipFile) }.exceptionOrNull()
+            assertTrue(noZipError is IllegalStateException)
+            assertTrue(noZipError?.message?.contains("50 4B 03 04") == true)
+
+            val zipWithoutLabels = ByteArrayOutputStream().use { baos ->
+                ZipOutputStream(baos).use { zos ->
+                    zos.putNextEntry(ZipEntry("other.txt"))
+                    zos.write("hello\n".toByteArray(Charsets.UTF_8))
+                    zos.closeEntry()
+                }
+                baos.toByteArray()
+            }
+            FileOutputStream(missingLabelsFile).use { fos ->
+                fos.write(byteArrayOf(0x1C, 0x00, 0x00, 0x00, 'T'.code.toByte(), 'F'.code.toByte(), 'L'.code.toByte(), '3'.code.toByte()))
+                fos.write(zipWithoutLabels)
+            }
+            val missingEntryError = runCatching { loadLabelsFromModelZip(missingLabelsFile) }.exceptionOrNull()
+            assertTrue(missingEntryError is IllegalStateException)
+            assertTrue(missingEntryError?.message?.contains("labels_without_background.txt") == true)
+        } finally {
+            noZipFile.delete()
+            missingLabelsFile.delete()
         }
     }
 

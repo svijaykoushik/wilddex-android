@@ -33,7 +33,7 @@ object VisionTechnicalSpecsCatalog {
     val scout = VisionTechnicalSpecs(
         architecture = "EfficientNet-Lite0 (224 × 224 RGB)",
         providerDeveloper = "Google (TensorFlow / Google AI Edge MediaPipe)",
-        inferenceRuntime = "MediaPipe Tasks Vision (CPU)",
+        inferenceRuntime = "LiteRT",
         trainingDataset = "ImageNet-1k (1,000 classes)",
         formatAndQuantization = "TensorFlow Lite – INT8",
         licenseName = "Apache License 2.0",
@@ -46,7 +46,7 @@ object VisionTechnicalSpecsCatalog {
     val ranger = VisionTechnicalSpecs(
         architecture = "EfficientNet-Lite2 (260 × 260 RGB)",
         providerDeveloper = "Google (TensorFlow / Google AI Edge MediaPipe)",
-        inferenceRuntime = "MediaPipe Tasks Vision (CPU)",
+        inferenceRuntime = "LiteRT",
         trainingDataset = "ImageNet-1k (1,000 classes)",
         formatAndQuantization = "TensorFlow Lite – INT8",
         licenseName = "Apache License 2.0",

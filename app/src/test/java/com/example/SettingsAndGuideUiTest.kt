@@ -496,7 +496,7 @@ class SettingsAndGuideUiTest {
         composeTestRule.onNodeWithTag("technical_specs_content_scout_lite0").performScrollTo().assertIsDisplayed()
         composeTestRule.onNodeWithText("EfficientNet-Lite0 (224 × 224 RGB)").assertIsDisplayed()
         composeTestRule.onNodeWithText("Google (TensorFlow / Google AI Edge MediaPipe)").assertIsDisplayed()
-        composeTestRule.onNodeWithText("MediaPipe Tasks Vision (CPU)").assertIsDisplayed()
+        composeTestRule.onNodeWithText("LiteRT").assertIsDisplayed()
         composeTestRule.onNodeWithText("ImageNet-1k (1,000 classes)").assertIsDisplayed()
         composeTestRule.onNodeWithText("TensorFlow Lite – INT8").assertIsDisplayed()
 
