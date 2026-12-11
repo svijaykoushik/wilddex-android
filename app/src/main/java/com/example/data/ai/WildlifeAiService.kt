@@ -33,6 +33,7 @@ import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.label.ImageLabel
 import com.google.mlkit.vision.label.ImageLabeling
 import com.google.mlkit.vision.label.defaults.ImageLabelerOptions
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
@@ -209,10 +210,26 @@ internal fun loadLabelsFromModelZip(modelFile: File): List<String> {
     throw IllegalStateException("Missing 'labels_without_background.txt' in ${modelFile.name}")
 }
 
+/**
+ * Maps each raw channel value 0..255 to the quantized UINT8 input byte for EfficientNet-Lite:
+ * normalize as (p - 127) / 128, then quantize with the input tensor's scale and zeroPoint.
+ */
+internal fun buildEfficientNetLiteInputLut(
+    scale: Float,
+    zeroPoint: Int
+): ByteArray {
+    require(scale > 0f) { "Input tensor quantization scale must be positive, was $scale" }
+    return ByteArray(256) { p ->
+        val normalized = (p - 127) / 128f
+        (normalized / scale + zeroPoint).roundToInt().coerceIn(0, 255).toByte()
+    }
+}
+
 internal fun writeArgbBitmapToRgbByteBuffer(
     bitmap: Bitmap,
     pixelScratch: IntArray,
-    dest: ByteBuffer
+    dest: ByteBuffer,
+    inputLut: ByteArray
 ) {
     val width = bitmap.width
     val height = bitmap.height
@@ -227,9 +244,9 @@ internal fun writeArgbBitmapToRgbByteBuffer(
     dest.clear()
     for (i in 0 until pixelCount) {
         val argb = pixelScratch[i]
-        dest.put(((argb shr 16) and 0xFF).toByte())
-        dest.put(((argb shr 8) and 0xFF).toByte())
-        dest.put((argb and 0xFF).toByte())
+        dest.put(inputLut[(argb shr 16) and 0xFF])
+        dest.put(inputLut[(argb shr 8) and 0xFF])
+        dest.put(inputLut[argb and 0xFF])
     }
     dest.rewind()
 }
@@ -249,6 +266,7 @@ private data class HybridOutcome(
 
 private data class LoadedInterpreterBundle(
     val interpreter: Interpreter,
+    val inputLut: ByteArray,
     val labels: List<String>,
     val numClasses: Int,
     val outputNumBytes: Int,
@@ -288,6 +306,7 @@ class WildlifeAiService internal constructor(
     private var cachedInterpreter: Interpreter? = null
     private var cachedInterpreterPath: String? = null
     private var cachedInterpreterThreads: Int? = null
+    private var cachedInputLut: ByteArray? = null
     private var cachedNumClasses: Int = 1000
     private var cachedOutputNumBytes: Int = 1000
     private var cachedOutputScale: Float = 1f / 256f
@@ -1009,7 +1028,8 @@ class WildlifeAiService internal constructor(
                     writeArgbBitmapToRgbByteBuffer(
                         bitmap = prepared.bitmap,
                         pixelScratch = pixelScratch,
-                        dest = inputBuffer
+                        dest = inputBuffer,
+                        inputLut = bundle.inputLut
                     )
 
                     val outputBuffer = ensureOutputBufferLocked(bundle.outputNumBytes)
@@ -1086,12 +1106,15 @@ class WildlifeAiService internal constructor(
         traceId: String
     ): LoadedInterpreterBundle {
         val current = cachedInterpreter
+        val currentInputLut = cachedInputLut
         if (current != null &&
+            currentInputLut != null &&
             cachedInterpreterPath == readyPack.modelPath &&
             cachedInterpreterThreads == numThreads
         ) {
             return LoadedInterpreterBundle(
                 interpreter = current,
+                inputLut = currentInputLut,
                 labels = cachedLabels,
                 numClasses = cachedNumClasses,
                 outputNumBytes = cachedOutputNumBytes,
@@ -1135,6 +1158,12 @@ class WildlifeAiService internal constructor(
                 )
             }
 
+            val inputQuantParams = inputTensor.quantizationParams()
+            val inputLut = buildEfficientNetLiteInputLut(
+                scale = inputQuantParams.scale,
+                zeroPoint = inputQuantParams.zeroPoint
+            )
+
             val outputTensor = interpreter.getOutputTensor(0)
             val outputShape = outputTensor.shape()
             val numClasses = outputShape.lastOrNull() ?: 0
@@ -1156,6 +1185,7 @@ class WildlifeAiService internal constructor(
             cachedInterpreter = interpreter
             cachedInterpreterPath = readyPack.modelPath
             cachedInterpreterThreads = numThreads
+            cachedInputLut = inputLut
             cachedNumClasses = numClasses
             cachedOutputNumBytes = outputNumBytes
             cachedOutputScale = outputScale
@@ -1170,6 +1200,7 @@ class WildlifeAiService internal constructor(
             )
             return LoadedInterpreterBundle(
                 interpreter = interpreter,
+                inputLut = inputLut,
                 labels = labels,
                 numClasses = numClasses,
                 outputNumBytes = outputNumBytes,
@@ -1434,6 +1465,7 @@ class WildlifeAiService internal constructor(
         cachedInterpreter = null
         cachedInterpreterPath = null
         cachedInterpreterThreads = null
+        cachedInputLut = null
         if (interpreter != null) {
             runCatching { interpreter.close() }
         }

@@ -20,6 +20,7 @@ import com.example.data.ai.VisionBenchmarkState
 import com.example.data.ai.VisionPackId
 import com.example.data.ai.WildlifeAiService
 import com.example.data.ai.WildlifeScanResult
+import com.example.data.ai.buildEfficientNetLiteInputLut
 import com.example.data.ai.defaultLiteRtNumThreads
 import com.example.data.ai.dequantizeUint8Score
 import com.example.data.ai.extractTopKPredictions
@@ -186,7 +187,32 @@ class LiteRtInferenceAndPreloadTest {
     }
 
     @Test
-    fun `writeArgbBitmapToRgbByteBuffer packs raw uint8 RGB bytes without mean std normalization`() {
+    fun `buildEfficientNetLiteInputLut quantizes normalized values for Scout and Ranger parameters`() {
+        // channel value to expected byte, worked out as round(((p - 127) / 128) / scale + zeroPoint)
+        val scout = buildEfficientNetLiteInputLut(scale = 0.012566f, zeroPoint = 131)
+        val ranger = buildEfficientNetLiteInputLut(scale = 0.012343f, zeroPoint = 125)
+        val channelValues = intArrayOf(0, 1, 64, 126, 127, 128, 192, 254, 255)
+        val expectedScout = intArrayOf(52, 53, 92, 130, 131, 132, 171, 210, 211)
+        val expectedRanger = intArrayOf(45, 45, 85, 124, 125, 126, 166, 205, 206)
+
+        assertEquals(256, scout.size)
+        assertEquals(256, ranger.size)
+        channelValues.forEachIndexed { i, p ->
+            assertEquals("Scout p=$p", expectedScout[i], scout[p].toInt() and 0xFF)
+            assertEquals("Ranger p=$p", expectedRanger[i], ranger[p].toInt() and 0xFF)
+        }
+    }
+
+    @Test
+    fun `buildEfficientNetLiteInputLut clamps to the uint8 range`() {
+        val lut = buildEfficientNetLiteInputLut(scale = 0.001f, zeroPoint = 128)
+        assertEquals(0, lut[0].toInt() and 0xFF)
+        assertEquals(128, lut[127].toInt() and 0xFF)
+        assertEquals(255, lut[255].toInt() and 0xFF)
+    }
+
+    @Test
+    fun `writeArgbBitmapToRgbByteBuffer packs RGB bytes mapped through the input lookup table`() {
         val bitmap = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888).apply {
             setPixel(0, 0, Color.rgb(255, 10, 20))
             setPixel(1, 0, Color.rgb(0, 128, 254))
@@ -196,7 +222,10 @@ class LiteRtInferenceAndPreloadTest {
         val scratch = IntArray(4)
         val buffer = ByteBuffer.allocateDirect(4 * 3).order(ByteOrder.nativeOrder())
 
-        writeArgbBitmapToRgbByteBuffer(bitmap, scratch, buffer)
+        // Inverting table: shows every channel goes through the lookup, in R, G, B order
+        val inputLut = ByteArray(256) { p -> (255 - p).toByte() }
+
+        writeArgbBitmapToRgbByteBuffer(bitmap, scratch, buffer, inputLut)
 
         assertEquals(0, buffer.position())
         assertEquals(12, buffer.remaining())
@@ -207,7 +236,7 @@ class LiteRtInferenceAndPreloadTest {
             200, 201, 202
         )
         for (value in expected) {
-            assertEquals(value, buffer.get().toInt() and 0xFF)
+            assertEquals(255 - value, buffer.get().toInt() and 0xFF)
         }
         bitmap.recycle()
     }
