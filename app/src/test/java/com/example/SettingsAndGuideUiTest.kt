@@ -6,7 +6,10 @@ import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -342,8 +345,18 @@ class SettingsAndGuideUiTest {
         composeTestRule.onNodeWithText("Ready to scan").assertIsDisplayed()
         composeTestRule.onNodeWithText("Offline ready • Observer").assertIsDisplayed()
         // Duplicate sample trigger removed from status card
-        composeTestRule.onAllNodesWithText("try a sample", substring = true, ignoreCase = true)
-            .assertCountEquals(1) // Only the dedicated "Try a sample creature" button
+        composeTestRule.onAllNodes(
+            hasTestTag("consolidated_scanner_status_card") and
+                hasText("try a sample", substring = true, ignoreCase = true)
+        ).assertCountEquals(0)
+        composeTestRule.onAllNodes(
+            hasAnyAncestor(hasTestTag("consolidated_scanner_status_card")) and
+                hasText("try a sample", substring = true, ignoreCase = true),
+            useUnmergedTree = true
+        ).assertCountEquals(0)
+        composeTestRule.onAllNodes(
+            hasText("try a sample", substring = true, ignoreCase = true) and hasClickAction()
+        ).assertCountEquals(1) // Only the dedicated "Try a sample creature" button
 
         // Reflect unavailable equipped model truthfully
         composeTestRule.runOnIdle {
@@ -494,11 +507,11 @@ class SettingsAndGuideUiTest {
         composeTestRule.onNodeWithTag("technical_specs_toggle_scout_lite0").performScrollTo().performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("technical_specs_content_scout_lite0").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("EfficientNet-Lite0 (224 × 224 RGB)").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Google (TensorFlow / Google AI Edge MediaPipe)").assertIsDisplayed()
-        composeTestRule.onNodeWithText("LiteRT").assertIsDisplayed()
-        composeTestRule.onNodeWithText("ImageNet-1k (1,000 classes)").assertIsDisplayed()
-        composeTestRule.onNodeWithText("TensorFlow Lite – INT8").assertIsDisplayed()
+        composeTestRule.onNodeWithText("EfficientNet-Lite0 (224 × 224 RGB)").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Google (TensorFlow / Google AI Edge MediaPipe)").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("LiteRT").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("ImageNet-1k (1,000 classes)").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("TensorFlow Lite – INT8").performScrollTo().assertIsDisplayed()
 
         // Internal pack IDs must never be exposed
         composeTestRule.onAllNodesWithText("SCOUT_LITE0", substring = true).assertCountEquals(0)
@@ -520,6 +533,6 @@ class SettingsAndGuideUiTest {
         composeTestRule.onNodeWithTag("technical_specs_toggle_ranger_lite2").performScrollTo().performClick()
         composeTestRule.waitForIdle()
         composeTestRule.onNodeWithTag("technical_specs_content_ranger_lite2").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithText("EfficientNet-Lite2 (260 × 260 RGB)").assertIsDisplayed()
+        composeTestRule.onNodeWithText("EfficientNet-Lite2 (260 × 260 RGB)").performScrollTo().assertIsDisplayed()
     }
 }

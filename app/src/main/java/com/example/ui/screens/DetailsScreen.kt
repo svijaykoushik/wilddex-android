@@ -1,11 +1,16 @@
 package com.example.ui.screens
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,14 +47,17 @@ import com.example.data.models.Rarity
 import com.example.data.models.SpeciesEntry
 import com.example.data.models.resolveOfflineConfidence
 import com.example.ui.components.AiEngineBadge
+import com.example.ui.components.CreatureDetailsTabBar
 import com.example.ui.components.CreatureThumbnail
 import com.example.ui.components.ElasticBottomOverscrollContainer
 import com.example.ui.components.IdentificationDetailsSection
 import com.example.ui.components.RarityBadge
 import com.example.ui.components.WildDexTopBar
 import com.example.ui.components.rarityColors
+import com.example.ui.components.tabSwipeGestureGuard
 import com.example.ui.theme.*
 import com.example.util.VoiceNarrator
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -303,7 +311,7 @@ internal fun RenameCreatureDialog(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 internal fun CreatureDetailsBody(
     species: SpeciesEntry,
@@ -320,8 +328,19 @@ internal fun CreatureDetailsBody(
 ) {
     val isCaught = species.id.isNotBlank()
     val (rarityFg, _) = rarityColors(species.rarityTier)
-    var selectedTab by remember(species.id) { mutableIntStateOf(0) }
-    val tabs = listOf("Overview", "Strengths", "Moves", "Field Notes")
+    val tabs = remember { listOf("Overview", "Strengths", "Moves", "Field Notes") }
+    val tabPagerState = key(species.id) {
+        rememberPagerState(initialPage = 0, pageCount = { tabs.size })
+    }
+    val coroutineScope = rememberCoroutineScope()
+    val currentIsSpeaking by rememberUpdatedState(isSpeaking)
+    val currentOnStopSpeaking by rememberUpdatedState(onStopSpeaking)
+
+    LaunchedEffect(tabPagerState.currentPage) {
+        if (tabPagerState.currentPage != 3 && currentIsSpeaking) {
+            currentOnStopSpeaking()
+        }
+    }
 
     val scrollState = rememberScrollState()
     ElasticBottomOverscrollContainer(
@@ -547,48 +566,48 @@ internal fun CreatureDetailsBody(
             }
 
             // Tab Row
-            PrimaryTabRow(
-                selectedTabIndex = selectedTab,
-                containerColor = MaterialTheme.colorScheme.surface,
-                contentColor = WildDexCrimson,
-                modifier = Modifier.clip(RoundedCornerShape(16.dp))
-            ) {
-                tabs.forEachIndexed { index, title ->
-                    Tab(
-                        selected = selectedTab == index,
-                        onClick = {
-                            if (index != 3 && isSpeaking) onStopSpeaking()
-                            selectedTab = index
-                        },
-                        text = {
-                            Text(
-                                text = title,
-                                style = MaterialTheme.typography.labelMedium,
-                                maxLines = 1
-                            )
-                        },
-                        modifier = Modifier.testTag("details_tab_${title.lowercase().replace(" ", "_")}")
-                    )
+            CreatureDetailsTabBar(
+                tabs = tabs,
+                pagerState = tabPagerState,
+                onTabSelected = { index ->
+                    if (index != 3 && isSpeaking) onStopSpeaking()
+                    coroutineScope.launch {
+                        tabPagerState.animateScrollToPage(index)
+                    }
                 }
-            }
+            )
 
-            // Tab Content Card
+            // Tab Content Card (swipeable between tabs with boundary handoff to creature pager)
             Surface(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .tabSwipeGestureGuard(tabPagerState),
                 shape = RoundedCornerShape(22.dp),
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
             ) {
-                when (selectedTab) {
-                    0 -> OverviewTab(species = species)
-                    1 -> StrengthsTab(species = species, accentColor = rarityFg)
-                    2 -> MovesTab(species = species)
-                    else -> FieldNotesTab(
-                        species = species,
-                        isSpeaking = isSpeaking,
-                        onSpeak = onSpeak,
-                        onStopSpeaking = onStopSpeaking
-                    )
+                CompositionLocalProvider(LocalOverscrollFactory provides null) {
+                    HorizontalPager(
+                        state = tabPagerState,
+                        verticalAlignment = Alignment.Top,
+                        key = { it },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .animateContentSize()
+                            .testTag("creature_tab_pager")
+                    ) { tabIndex ->
+                        when (tabIndex) {
+                            0 -> OverviewTab(species = species)
+                            1 -> StrengthsTab(species = species, accentColor = rarityFg)
+                            2 -> MovesTab(species = species)
+                            else -> FieldNotesTab(
+                                species = species,
+                                isSpeaking = isSpeaking,
+                                onSpeak = onSpeak,
+                                onStopSpeaking = onStopSpeaking
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -599,7 +618,9 @@ internal fun CreatureDetailsBody(
 @Composable
 internal fun OverviewTab(species: SpeciesEntry) {
     Column(
-        modifier = Modifier.padding(18.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         OverviewRow("Habitat", species.habitat)
@@ -765,7 +786,9 @@ private fun OverviewRow(
 @Composable
 private fun StrengthsTab(species: SpeciesEntry, accentColor: Color) {
     Column(
-        modifier = Modifier.padding(18.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
@@ -808,7 +831,9 @@ private fun StrengthsTab(species: SpeciesEntry, accentColor: Color) {
 @Composable
 private fun MovesTab(species: SpeciesEntry) {
     Column(
-        modifier = Modifier.padding(18.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
@@ -864,7 +889,9 @@ private fun FieldNotesTab(
     }
 
     Column(
-        modifier = Modifier.padding(18.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Row(

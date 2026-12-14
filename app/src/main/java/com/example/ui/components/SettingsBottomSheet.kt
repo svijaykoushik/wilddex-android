@@ -131,12 +131,14 @@ fun SettingsBottomSheet(
     }
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.background
     ) {
+        CompositionLocalProvider(androidx.compose.ui.platform.LocalUriHandler provides uriHandler) {
         @Suppress("UnusedBoxWithConstraintsScope")
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val sheetMaxHeight = maxHeight * 0.88f
@@ -240,6 +242,7 @@ fun SettingsBottomSheet(
                     )
                 }
             }
+        }
         }
     }
 }
