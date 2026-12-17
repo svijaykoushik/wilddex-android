@@ -378,7 +378,10 @@ class ClassificationIndexAndResolverTest {
         )
         assertEquals("Red Fox", foxEntry.commonName)
         assertEquals("Vulpes vulpes", foxEntry.scientificName)
-        assertEquals("A quick, clever woodland runner with a bright russet coat and white-tipped tail.", foxEntry.shortDescription)
+        assertEquals(
+            com.example.data.dex.DexProfiles.all.first { it.nodeId == "wdx:node:red_fox" }.entry,
+            foxEntry.shortDescription
+        )
 
         // Resolving non-curated index node (imagenet-1k:24 great grey owl) synthesizes from index + primary ancestry
         val owlResolution = softMaxResolver.resolve(

@@ -1,0 +1,1199 @@
+{
+ "profiles": [
+  {
+   "nodeId": "wdx:node:red_fox",
+   "speciesKeys": [
+    "red_fox",
+    "vulpes_vulpes"
+   ],
+   "commonName": "Red Fox",
+   "scientificName": "Vulpes vulpes",
+   "epithet": "Clever Wild Wanderer",
+   "size": "Body length: 45–90 cm",
+   "weight": "2.2–14 kg",
+   "entry": "This widespread omnivorous mammal inhabits much of the Northern Hemisphere. Its remarkable agility and varied hunting techniques help it thrive in diverse environments.",
+   "didYouKnow": "Red foxes consume over 300 animal species.",
+   "habitat": "Northern Hemisphere, including vegetated open areas and urban environments",
+   "diet": "Omnivore - Rodents, rabbits, birds, reptiles, invertebrates, fruit",
+   "rarity": "COMMON",
+   "conservation": "Least Concern: at low risk of extinction.",
+   "lore": "In European folklore, Reynard the Fox symbolizes trickery and deceit. Chinese and Korean folk tales feature fox spirits called huli jing and gumiho, while Japanese mythology describes magical kitsune. In the Cotswolds, people once believed witches transformed into foxes to steal their neighbours' butter.",
+   "abilities": [
+    {
+     "name": "Acute Hearing",
+     "description": "It can hear mice squeaking from about 100 metres away."
+    },
+    {
+     "name": "Aerial Pounce",
+     "description": "It leaps above mouse-like prey, steering with its tail before landing up to 5 metres away."
+    },
+    {
+     "name": "Powerful Leaping",
+     "description": "It can jump over fences exceeding 2 metres in height and can swim well."
+    }
+   ],
+   "moves": [
+    {
+     "name": "Scent Marking",
+     "type": "Stealth",
+     "description": "It uses up to 12 different urination postures to position scent marks."
+    },
+    {
+     "name": "Burrow Shelter",
+     "type": "Stealth",
+     "description": "It lives in densely vegetated open areas and may enter burrows during bad weather."
+    },
+    {
+     "name": "Prey Caching",
+     "type": "Power",
+     "description": "It leaves pieces of prey around its den."
+    }
+   ]
+  },
+  {
+   "nodeId": "wdx:node:arctic_fox",
+   "speciesKeys": [
+    "arctic_fox"
+   ],
+   "commonName": "Arctic Fox",
+   "scientificName": "Vulpes lagopus",
+   "epithet": "Frostland Wanderer",
+   "size": "46–68 cm body length",
+   "weight": "Males average 3.5 kg; females average 2.9 kg",
+   "entry": "The Arctic fox is a small fox native to the Northern Hemisphere's Arctic tundra. Its remarkable cold adaptations let it keep its feet above freezing temperatures on icy surfaces.",
+   "didYouKnow": "Newborn Arctic fox pups weigh only 60–90 g.",
+   "habitat": "Arctic tundra of the Northern Hemisphere",
+   "diet": "Carnivore - Lemmings, voles, rodents, birds, fish, carrion",
+   "rarity": "COMMON",
+   "conservation": "Least Concern: at low risk of extinction.",
+   "lore": "",
+   "abilities": [
+    {
+     "name": "Thermal Resilience",
+     "description": "It withstands extreme temperature differences between the outside environment and its internal body temperature."
+    },
+    {
+     "name": "Frostproof Feet",
+     "description": "Its feet remain above their tissue freezing point without losing mobility or causing pain."
+    },
+    {
+     "name": "Snow Detection",
+     "description": "It can detect a seal lair hidden beneath as much as 150 cm of snow."
+    }
+   ],
+   "moves": [
+    {
+     "name": "Carrion Scavenging",
+     "type": "Stealth",
+     "description": "It smells polar bear carcasses from distances of 10 to 40 km."
+    },
+    {
+     "name": "Lemming Hunt",
+     "type": "Agile",
+     "description": "It hunts lemmings, with families eating dozens each day."
+    },
+    {
+     "name": "Den Rearing",
+     "type": "Stealth",
+     "description": "Pairs raise their young in complex underground dens."
+    }
+   ]
+  },
+  {
+   "nodeId": "wdx:node:timber_wolf",
+   "speciesKeys": [
+    "grey_wolf"
+   ],
+   "commonName": "Grey Wolf",
+   "scientificName": "Canis lupus",
+   "epithet": "Grey Pack Hunter",
+   "size": "105–160 cm long; 80–85 cm shoulder height",
+   "weight": "40 kg average",
+   "entry": "The wolf is a large canine predator that primarily hunts wild hoofed mammals. It lives in family packs and communicates across vast areas through powerful howls.",
+   "didYouKnow": "A wolf can consume 15–19% of its body weight in one sitting.",
+   "habitat": "Eurasia and North America",
+   "diet": "Carnivore - hoofed mammals, smaller animals, livestock, carrion",
+   "rarity": "COMMON",
+   "conservation": "Least Concern: at low risk of extinction.",
+   "lore": "Ancient Romans believed a she-wolf suckled their legendary founders, Romulus and Remus. The Pawnee called Sirius the \"wolf star\", connecting its appearance and disappearance with a wolf's journey between the spirit world and the sky. European folklore also gave rise to the widespread legend of the werewolf.",
+   "abilities": [
+    {
+     "name": "Far-Reaching Howl",
+     "description": "Its howls can be heard across areas of up to 130 km²."
+    },
+    {
+     "name": "Scent Communication",
+     "description": "Raised-leg urination accounts for 60–80% of observed scent marks."
+    },
+    {
+     "name": "Swift Pursuit",
+     "description": "It can run at 56–64 km/h and chase prey for up to 8 km."
+    }
+   ],
+   "moves": [
+    {
+     "name": "Night Hunt",
+     "type": "Stealth",
+     "description": "Wolves usually hunt at nighttime."
+    },
+    {
+     "name": "Young Hunters",
+     "type": "Agile",
+     "description": "Young wolves join adult hunts between four and ten months old."
+    },
+    {
+     "name": "Carrion Scavenge",
+     "type": "Power",
+     "description": "Wolves eat carrion when food becomes scarce."
+    }
+   ]
+  },
+  {
+   "nodeId": "wdx:node:dog",
+   "speciesKeys": [
+    "domestic_dog"
+   ],
+   "commonName": "Domestic Dog",
+   "scientificName": "Canis lupus familiaris",
+   "epithet": "Human's Clever Companion",
+   "size": "13–81 cm, Chihuahua to Great Dane",
+   "weight": "0.5–79 kg",
+   "entry": "The domestic dog is a domesticated canid with remarkable social-cognitive abilities. Its long association with humans has enabled it to thrive on a starch-rich diet unsuitable for other canids.",
+   "didYouKnow": "A female dog may produce nutrient-rich colostrum 1–7 days before giving birth.",
+   "habitat": "Worldwide",
+   "diet": "Omnivore",
+   "rarity": "COMMON",
+   "conservation": "Domesticated: lives with people and is not rated for extinction risk.",
+   "lore": "In the Western world, dogs are celebrated as \"man's best friend\" and symbolize loyalty, protection and love in art. Ancient Mesopotamians associated them with Ninisina, the goddess of healing and medicine. Greek, Norse and Hindu mythologies also placed watchdogs at the gates of the realms of the dead.",
+   "abilities": [
+    {
+     "name": "Super Scent",
+     "description": "Some breeds possess nearly 300 million smell-sensitive receptors, compared with roughly 40 times fewer in humans."
+    },
+    {
+     "name": "Sharp Hearing",
+     "description": "It can pick up the slightest sounds from about 400 m away, compared with 90 m for humans."
+    },
+    {
+     "name": "Social Intelligence",
+     "description": "It possesses distinctive social-cognitive abilities comparable to skills observed in human children."
+    }
+   ],
+   "moves": [
+    {
+     "name": "Territory Guard",
+     "type": "Power",
+     "description": "It may turn aggressive to protect territory or valued items."
+    },
+    {
+     "name": "Human Bonding",
+     "type": "Sound",
+     "description": "It communicates socially and displays trainability and playfulness in human households."
+    },
+    {
+     "name": "Paddle Swim",
+     "type": "Water",
+     "description": "Most dogs can swim, though not all."
+    }
+   ]
+  },
+  {
+   "nodeId": "wdx:node:domestic_cat",
+   "speciesKeys": [
+    "domestic_cat"
+   ],
+   "commonName": "Domestic Cat",
+   "scientificName": "Felis catus",
+   "epithet": "Silent Night Hunter",
+   "size": "46 cm body length; 23–25 cm height",
+   "weight": "4–5 kg",
+   "entry": "A domestic carnivorous mammal, the cat is a solitary hunter with remarkable senses. Its flexible skeleton lets it squeeze through spaces barely large enough for its head.",
+   "didYouKnow": "Domestic cats have 276 morphologically distinct facial expressions based on 26 facial movements.",
+   "habitat": "Worldwide, across terrestrial habitats",
+   "diet": "Carnivore - Meat and small animals",
+   "rarity": "COMMON",
+   "conservation": "Domesticated: lives with people and is not rated for extinction risk.",
+   "lore": "In ancient Egypt, the goddess Bastet was often depicted in cat form. Norse mythology portrayed the goddess Freyja riding a chariot drawn by cats, while in Japan the maneki neko represents good fortune. Many cultures also share the myth that cats have nine lives.",
+   "abilities": [
+    {
+     "name": "Acute Hearing",
+     "description": "It detects frequencies from 55 Hz to 79 kHz, including sounds beyond human hearing."
+    },
+    {
+     "name": "Righting Reflex",
+     "description": "It can twist its body during a fall to land on its paws."
+    },
+    {
+     "name": "Flexible Frame",
+     "description": "Free-floating clavicles allow it to pass through spaces large enough for its head."
+    }
+   ],
+   "moves": [
+    {
+     "name": "Coat Grooming",
+     "type": "Agile",
+     "description": "It licks its coat to keep it clean."
+    },
+    {
+     "name": "Solitary Hunt",
+     "type": "Stealth",
+     "description": "It hunts alone and is active during twilight hours."
+    },
+    {
+     "name": "Water Lapping",
+     "type": "Water",
+     "description": "It laps water by touching its tongue to the surface four times a second."
+    }
+   ]
+  },
+  {
+   "nodeId": "wdx:node:tiger",
+   "speciesKeys": [
+    "bengal_tiger",
+    "panthera_tigris",
+    "tiger"
+   ],
+   "commonName": "Tiger",
+   "scientificName": "Panthera tigris",
+   "epithet": "Striped Apex Hunter",
+   "size": "Head-body length: 1.4–2.8 m; tail: 0.6–1.1 m",
+   "weight": "Bengal males: 200–260 kg; females: 100–160 kg. Sumatran males: 100–140 kg; females: 75–110 kg.",
+   "entry": "This powerful apex predator inhabits forests across Asia and primarily hunts hoofed mammals through ambush. Despite its enormous size, it is also an exceptionally capable swimmer.",
+   "didYouKnow": "Tigers feed on a single carcass over several days, leaving little food for scavengers.",
+   "habitat": "Forests across Russia, China, India, and Southeast Asia",
+   "diet": "Carnivore - Mainly large and medium-sized hooved mammals",
+   "rarity": "LEGENDARY",
+   "conservation": "Endangered: at very high risk of extinction in the wild.",
+   "lore": "In ancient China, the tiger was considered the \"king of the forest\" and symbolized imperial power. In Hinduism, it is the vehicle of the goddess Durga. William Blake's 1794 poem The Tyger explores its duality of beauty and ferocity, while Rudyard Kipling featured Shere Khan in The Jungle Book.",
+   "abilities": [
+    {
+     "name": "Powerful Swimming",
+     "description": "It can easily cross rivers as wide as 8 kilometres."
+    },
+    {
+     "name": "Explosive Leaps",
+     "description": "It can sprint at 56 km/h and leap 10 metres."
+    },
+    {
+     "name": "Long Canines",
+     "description": "Its curved canine teeth are the longest in the cat family, reaching 7.6 centimetres."
+    }
+   ],
+   "moves": [
+    {
+     "name": "Ambush Hunting",
+     "type": "Stealth",
+     "description": "It ambushes hooved mammals, which make up most of its prey."
+    },
+    {
+     "name": "Scent Marking",
+     "type": "Stealth",
+     "description": "It marks its territory by spraying, clawing, scent rubbing, and leaving faeces."
+    },
+    {
+     "name": "Carcass Dragging",
+     "type": "Power",
+     "description": "It can drag a fully grown buffalo carcass for some distance."
+    }
+   ]
+  },
+  {
+   "nodeId": "wdx:node:lion",
+   "speciesKeys": [
+    "african_lion"
+   ],
+   "commonName": "African Lion",
+   "scientificName": "Panthera leo",
+   "epithet": "The Pride Sovereign",
+   "size": "Females 160–184 cm; males 184–208 cm (head and body)",
+   "weight": "Females 110–144 kg; males 160–225 kg",
+   "entry": "A social apex predator of grasslands, savannahs, and shrublands, it lives in groups called prides. Adult males are larger than females and grow prominent manes.",
+   "didYouKnow": "Lions spend approximately 20 hours each day inactive.",
+   "habitat": "Grasslands, savannahs, and shrublands",
+   "diet": "Carnivore - Medium-sized and large hooved mammals",
+   "rarity": "RARE",
+   "conservation": "Vulnerable: at high risk of extinction in the wild.",
+   "lore": "The lion has long symbolized power, royalty and protection. In ancient Mesopotamia, the Lion of Babylon represented royal power and protection of the land. In Hindu mythology, Narasimha is a half-lion avatar of Vishnu who battles evil, while Buddhist art associates lions with arhats and bodhisattvas.",
+   "abilities": [
+    {
+     "name": "Cooperative Hunting",
+     "description": "Groups of female lions commonly hunt together to capture prey."
+    },
+    {
+     "name": "Burst Sprint",
+     "description": "It can reach speeds of 48–59 km/h in short bursts."
+    },
+    {
+     "name": "Distant Roar",
+     "description": "Its roar can carry across distances of up to eight kilometres."
+    }
+   ],
+   "moves": [
+    {
+     "name": "Dawn Stalking",
+     "type": "Stealth",
+     "description": "It most often hunts at dawn."
+    },
+    {
+     "name": "Kill Stealing",
+     "type": "Power",
+     "description": "In the Ngorongoro crater, it largely feeds on kills stolen from hyenas."
+    },
+    {
+     "name": "Social Grooming",
+     "type": "Agile",
+     "description": "It rubs heads and licks other lions during peaceful social interactions."
+    }
+   ]
+  },
+  {
+   "nodeId": "wdx:node:snow_leopard",
+   "speciesKeys": [
+    "snow_leopard"
+   ],
+   "commonName": "Snow Leopard",
+   "scientificName": "Panthera uncia",
+   "epithet": "Mountain Phantom",
+   "size": "Body length: 75–150 cm; tail: 80–105 cm",
+   "weight": "Males: 45–55 kg; females: 35–40 kg",
+   "entry": "This solitary mountain cat inhabits alpine and subalpine regions of Central Asia. It can pursue prey down steep mountainsides using the momentum of its initial leap.",
+   "didYouKnow": "Paired snow leopards have been recorded mating 12 to 36 times a day.",
+   "habitat": "Alpine and subalpine mountain zones",
+   "diet": "Carnivore - Blue sheep and other ungulates, small mammals",
+   "rarity": "RARE",
+   "conservation": "Vulnerable: at high risk of extinction in the wild.",
+   "lore": "The Aq Bars, or \"White Leopard\", is a political symbol of the Tatars, Kazakhs and Bulgars. A mythical winged Aq Bars appears on the coat of arms of Tatarstan and the seal of Samarqand, Uzbekistan. The Kyrgyz people also consider the snow leopard a sacred creature.",
+   "abilities": [
+    {
+     "name": "Steep Pursuit",
+     "description": "It chases prey down steep mountainsides for up to 300 metres using its initial leap's momentum."
+    },
+    {
+     "name": "Powerful Hunter",
+     "description": "It can kill most ungulates in its habitat, with the probable exception of adult male wild yaks."
+    },
+    {
+     "name": "Night Traversal",
+     "description": "Despite precipitous terrain, it can travel up to 7 kilometres in a single night."
+    }
+   ],
+   "moves": [
+    {
+     "name": "Pair Hunting",
+     "type": "Power",
+     "description": "It hunts successfully in pairs, especially with a mate."
+    },
+    {
+     "name": "Twilight Stalking",
+     "type": "Stealth",
+     "description": "It is mostly active at dawn and twilight."
+    }
+   ]
+  },
+  {
+   "nodeId": "wdx:node:cheetah",
+   "speciesKeys": [
+    "cheetah"
+   ],
+   "commonName": "Cheetah",
+   "scientificName": "Acinonyx jubatus",
+   "epithet": "Lightning Pouncer",
+   "size": "1.1–1.5 m head-and-body length; 67–94 cm at shoulder",
+   "weight": "21–65 kg",
+   "entry": "The cheetah is a pursuit-hunting big cat and the fastest land animal. Its extraordinary acceleration allows it to reach 97 km/h in less than three seconds.",
+   "didYouKnow": "Its distinctive yelp can be heard from up to 2 km away.",
+   "habitat": "African savannahs, arid mountains, and desert terrain",
+   "diet": "Carnivore - Gazelles, impalas, hares, ibex, goats, livestock",
+   "rarity": "RARE",
+   "conservation": "Vulnerable: at high risk of extinction in the wild.",
+   "lore": "In ancient Egypt, the deity Mafdet was sometimes depicted as a cheetah. In Titian's 16th-century painting Bacchus and Ariadne, two cheetahs draw the chariot of Dionysus. Fernand Khnopff's 1896 painting The Caress also portrays a cheetah-bodied creature in its representation of Oedipus and the Sphinx.",
+   "abilities": [
+    {
+     "name": "Blazing Sprint",
+     "description": "It can reach running speeds of 93–104 km/h."
+    },
+    {
+     "name": "Rapid Acceleration",
+     "description": "It accelerates from 0 to 97 km/h in less than three seconds."
+    },
+    {
+     "name": "Tail Steering",
+     "description": "Its tail performs rapid rotational movements reaching 17–22 radians per second."
+    }
+   ],
+   "moves": [
+    {
+     "name": "Prey Stalking",
+     "type": "Stealth",
+     "description": "It stalks prey within 30 - 200 m before charging at high speed."
+    },
+    {
+     "name": "Kill Drag",
+     "type": "Power",
+     "description": "It drags its kill near a bush or beneath a tree."
+    },
+    {
+     "name": "Threatening Lunge",
+     "type": "Power",
+     "description": "It makes threatening vocalizations and lunges to protect kills from larger carnivores."
+    }
+   ]
+  },
+  {
+   "nodeId": null,
+   "speciesKeys": [
+    "common_raven",
+    "corvus_corax"
+   ],
+   "commonName": "Common Raven",
+   "scientificName": "Corvus corax",
+   "epithet": "Shadow Trickster",
+   "size": "54–71 cm body length; 116–153 cm wingspan",
+   "weight": "1.47 kg average",
+   "entry": "The common raven is a highly intelligent, omnivorous bird found across the Northern Hemisphere. It can mimic human speech, deceive other ravens and perform remarkably complex problem-solving.",
+   "didYouKnow": "Between 15 and 30 categories of calls have been recorded, most used for social interaction.",
+   "habitat": "Woodlands, forests, open land, and coastal regions",
+   "diet": "Omnivore - Carrion, grains, insects, small animals, waste",
+   "rarity": "COMMON",
+   "conservation": "Least Concern: at low risk of extinction.",
+   "lore": "In Tlingit and Haida cultures, Raven was both a trickster and creator god. Norse mythology gave Odin two ravens, Huginn and Muninn, who brought him information. In Irish mythology, the goddess Morrígan appeared as a raven on the dead hero Cú Chulainn's shoulder.",
+   "abilities": [
+    {
+     "name": "Voice Mimicry",
+     "description": "It can imitate sounds from its environment, including human speech."
+    },
+    {
+     "name": "False Caching",
+     "description": "It can pretend to hide food without actually depositing anything."
+    },
+    {
+     "name": "Problem Solving",
+     "description": "Four out of five ravens succeeded in an experiment involving retrieving suspended food."
+    }
+   ],
+   "moves": [
+    {
+     "name": "Stone Drop",
+     "type": "Power",
+     "description": "It drops stones on potential predators approaching its nest."
+    },
+    {
+     "name": "Food Recruitment",
+     "type": "Sound",
+     "description": "Juveniles call other ravens to carcasses with loud yells."
+    },
+    {
+     "name": "Aerobatic Display",
+     "type": "Flying",
+     "description": "It performs aerial loops and interlocks talons with other ravens in flight."
+    }
+   ]
+  },
+  {
+   "nodeId": "wdx:node:bald_eagle",
+   "speciesKeys": [
+    "bald_eagle"
+   ],
+   "commonName": "Bald Eagle",
+   "scientificName": "Haliaeetus leucocephalus",
+   "epithet": "Taloned Fishhunter",
+   "size": "70–102 cm body length; 1.8–2.3 m wingspan",
+   "weight": "3–6.3 kg",
+   "entry": "The bald eagle is a large North American bird of prey that hunts mainly fish. Its exceptionally powerful grip helps it seize and carry remarkably heavy catches.",
+   "didYouKnow": "A bald eagle was recorded knocking a black bear out of a tree when it approached nestlings.",
+   "habitat": "Near large bodies of open water",
+   "diet": "Carnivore - Mainly fish, birds, mammals, carrion",
+   "rarity": "COMMON",
+   "conservation": "Least Concern: at low risk of extinction.",
+   "lore": "The bald eagle is the national symbol of the United States and appears in the coat of arms of the Philippines, representing its former status as a US territory. In some Native American cultures, eagles are spiritual messengers; the Pawnee associate them with fertility, while the Choctaw regard the bald eagle as a symbol of peace.",
+   "abilities": [
+    {
+     "name": "Iron Grip",
+     "description": "Its grip has been estimated to be ten times stronger than a human's."
+    },
+    {
+     "name": "Heavy Lifter",
+     "description": "It can fly while carrying fish at least equal to its own body weight."
+    },
+    {
+     "name": "Nest Builder",
+     "description": "Its enormous tree nests can eventually reach 4 m deep and weigh up to 1 t."
+    }
+   ],
+   "moves": [
+    {
+     "name": "Klepto Strike",
+     "type": "Flying",
+     "description": "It attacks scavengers at carcasses, forcing them to disgorge their food."
+    },
+    {
+     "name": "Burrow Raiding",
+     "type": "Power",
+     "description": "It digs out seabird burrows and feeds on the animals inside."
+    },
+    {
+     "name": "Nest Defense",
+     "type": "Power",
+     "description": "It fiercely defends its nest from approaching creatures."
+    }
+   ]
+  },
+  {
+   "nodeId": "wdx:node:king_penguin",
+   "speciesKeys": [
+    "king_penguin"
+   ],
+   "commonName": "King Penguin",
+   "scientificName": "Aptenodytes patagonicus",
+   "epithet": "The Southern Diver",
+   "size": "70–100 cm",
+   "weight": "9.3–18 kg",
+   "entry": "A large subantarctic penguin, it dives deep beneath the ocean to hunt fish, squid, and krill. Its breeding cycle can stretch 14–16 months from egg-laying to fledging.",
+   "didYouKnow": "The colony at St. Andrew's Bay holds over 150,000 breeding pairs.",
+   "habitat": "Subantarctic and temperate islands",
+   "diet": "Carnivore - Lanternfish, squid, and krill",
+   "rarity": "COMMON",
+   "conservation": "Least Concern: at low risk of extinction.",
+   "lore": "A king penguin named Nils Olav served as mascot and colonel-in-chief of the Royal Norwegian Guard. The king penguin also inspired Pondus, a popular character found on retail merchandise in Canada.",
+   "abilities": [
+    {
+     "name": "Deep Diving",
+     "description": "It repeatedly dives beyond 100 metres and has been recorded reaching depths exceeding 300 metres."
+    },
+    {
+     "name": "Long Submersion",
+     "description": "It has been recorded remaining underwater for as long as 552 seconds."
+    },
+    {
+     "name": "Chick Crèche",
+     "description": "Its chicks gather in groups called crèches watched over by only a few adults."
+    }
+   ],
+   "moves": [
+    {
+     "name": "Fish Regurgitation",
+     "type": "Water",
+     "description": "It feeds chicks partially digested fish by regurgitating it into their mouths."
+    },
+    {
+     "name": "Territorial Display",
+     "type": "Power",
+     "description": "It maintains a pecking distance from neighbouring penguins during breeding."
+    }
+   ]
+  },
+  {
+   "nodeId": "wdx:node:hummingbird",
+   "speciesKeys": [
+    "hummingbird"
+   ],
+   "commonName": "Hummingbird",
+   "scientificName": "Trochilidae",
+   "epithet": "The Living Helicopter",
+   "size": "5–23 cm",
+   "weight": "2–31 g",
+   "entry": "A tiny nectar-feeding bird found across the Americas, it can hover while beating its wings at extraordinary speeds. Its rapid wingbeats produce the distinctive humming sound that gives it its name.",
+   "didYouKnow": "Some male hummingbirds exceed 100 wingbeats per second during courtship displays.",
+   "habitat": "Americas, especially tropical rainforest regions",
+   "diet": "Nectarivore - Flower nectar and small insects",
+   "rarity": "COMMON",
+   "conservation": "Varies by species: most are Least Concern, 21 are Endangered or worse.",
+   "lore": "The Aztecs used hummingbird talismans and imagery to represent vigor, energy and industriousness; their war god Huitzilopochtli was often depicted as a hummingbird. Trinidad and Tobago, known as \"The Land of the Hummingbird\", features the bird on its coat of arms.",
+   "abilities": [
+    {
+     "name": "Hover Flight",
+     "description": "It can precisely hover in place while its wings beat up to 99 times per second."
+    },
+    {
+     "name": "Sugar Powered",
+     "description": "It can fuel up to 100% of its metabolic needs directly with ingested sugars."
+    },
+    {
+     "name": "Energy Torpor",
+     "description": "It can reduce its metabolic rate to one-fifteenth of normal to conserve energy."
+    }
+   ],
+   "moves": [
+    {
+     "name": "Nectar Feeding",
+     "type": "Power",
+     "description": "It feeds on flower nectar and consumes small insects."
+    },
+    {
+     "name": "Rainflight",
+     "type": "Flying",
+     "description": "It shifts its body horizontally, beats its wings faster, and reduces their motion angle in heavy rain."
+    },
+    {
+     "name": "Water Shake",
+     "type": "Agile",
+     "description": "It shakes its head and body to shed water."
+    }
+   ]
+  },
+  {
+   "nodeId": "wdx:node:flamingo",
+   "speciesKeys": [
+    "flamingo"
+   ],
+   "commonName": "Flamingo",
+   "scientificName": "Phoenicopteridae",
+   "epithet": "Saltwater Filter Feeder",
+   "size": "120–145 cm tall (largest species)",
+   "weight": "2.1–4.1 kg (largest species)",
+   "entry": "A long-legged wading bird, the flamingo filters tiny organisms from water and mud. Its specialized salt-removing glands even allow it to drink seawater.",
+   "didYouKnow": "The lesser flamingo is the smallest species, standing just 80–90 cm tall.",
+   "habitat": "The Americas, Africa and Eurasia",
+   "diet": "Omnivore - Brine shrimp, cyanobacteria, larvae, insects, mollusks, crustaceans",
+   "rarity": "COMMON",
+   "conservation": "",
+   "lore": "Ancient Egyptians depicted flamingos in pottery and used their image as a hieroglyph; the god Set even appears with a flamingo head in the Book of the Faiyum. The Moche people of ancient Peru included flamingos in art connected with their worship of nature.",
+   "abilities": [
+    {
+     "name": "Filter Feeding",
+     "description": "It filters brine shrimp, cyanobacteria, insects and other small organisms from water."
+    },
+    {
+     "name": "Salt Removal",
+     "description": "Glands beneath its eyes remove excess salt, allowing it to drink saltwater."
+    },
+    {
+     "name": "Foot Stamping",
+     "description": "It stamps its feet in mud to stir up food from the bottom."
+    }
+   ],
+   "moves": [
+    {
+     "name": "One-Legged Stand",
+     "type": "Agile",
+     "description": "It usually stands on one leg with the other tucked beneath its body."
+    },
+    {
+     "name": "Group Display",
+     "type": "Sound",
+     "description": "Groups stretch their necks, call, turn heads and flap wings."
+    }
+   ]
+  },
+  {
+   "nodeId": "wdx:node:peacock",
+   "speciesKeys": [
+    "peacock"
+   ],
+   "commonName": "Peacock",
+   "scientificName": "Pavo cristatus",
+   "epithet": "Forest Showman",
+   "size": "",
+   "weight": "",
+   "entry": "This ground-nesting forest bird roosts in trees and forages among fallen leaves. Males use vocalisations as a primary way to attract females during courtship.",
+   "didYouKnow": "Mature peahens have occasionally grown typically male plumage and begun making male calls.",
+   "habitat": "Forests",
+   "diet": "Omnivore - Plants, flower petals, seeds, insects, reptiles, amphibians",
+   "rarity": "COMMON",
+   "conservation": "",
+   "lore": "In Hinduism, the Indian peacock is associated with Kartikeya and the warrior goddess Kaumari. Medieval Indian royalty adopted it as an emblem of elegance and power, naming the Mughal seat of power the Peacock Throne. Ancient Greeks regarded the bird as a symbol of immortality.",
+   "abilities": [
+    {
+     "name": "Territorial Spurs",
+     "description": "Males possess sharp leg spurs used in territorial fights with other members of their kind."
+    },
+    {
+     "name": "Courtship Calls",
+     "description": "Males use vocalisations as a primary means of attracting peahens."
+    }
+   ],
+   "moves": [
+    {
+     "name": "Leaf Litter Scratching",
+     "type": "Agile",
+     "description": "It scratches through leaf litter for food in the morning or at dusk."
+    },
+    {
+     "name": "Woodland Retreat",
+     "type": "Stealth",
+     "description": "It retreats into shaded woods during the hottest part of the day."
+    },
+    {
+     "name": "Tree Roosting",
+     "type": "Agile",
+     "description": "It nests on the ground but roosts in trees."
+    }
+   ]
+  },
+  {
+   "nodeId": "wdx:node:monarch_butterfly",
+   "speciesKeys": [
+    "monarch_butterfly"
+   ],
+   "commonName": "Monarch Butterfly",
+   "scientificName": "Danaus plexippus",
+   "epithet": "Painted Wanderer",
+   "size": "Wingspan: 8.9–10.2 cm",
+   "weight": "",
+   "entry": "This striking butterfly wears recognizable black, orange, and white wings. Its remarkable migration carries it thousands of miles between breeding and overwintering grounds.",
+   "didYouKnow": "Monarchs successfully emerged from pupae aboard the International Space Station in 2009.",
+   "habitat": "Agricultural fields, pastures, prairies, gardens, and roadsides",
+   "diet": "Nectarivore - Milkweed as caterpillars; nectar as adults",
+   "rarity": "COMMON",
+   "conservation": "Least Concern: at low risk of extinction.",
+   "lore": "The monarch's migration inspired the 2012 IMAX film Flight of the Butterflies, documenting the work of the Urquharts, Brugger and Trail. Barbara Kingsolver's 2012 novel Flight Behavior also features the fictional appearance of a large monarch population in the Appalachians. Monarchs are released at weddings, memorial events and hospices.",
+   "abilities": [
+    {
+     "name": "Chemical Defense",
+     "description": "Caterpillars acquire protective cardiac glycosides from milkweed, which remain stored in the butterfly."
+    },
+    {
+     "name": "Four-Color Vision",
+     "description": "Physiological experiments suggest it sees through a tetrachromatic visual system and distinguishes colors by wavelength."
+    },
+    {
+     "name": "Long Migration",
+     "description": "Northeastern populations migrate 1,900–4,500 km or more to central Mexico."
+    }
+   ],
+   "moves": [
+    {
+     "name": "Nectar Feeding",
+     "type": "Flying",
+     "description": "It feeds on nectar from many different plants."
+    },
+    {
+     "name": "Mud Puddling",
+     "type": "Water",
+     "description": "It obtains moisture and minerals from damp soil and wet gravel."
+    },
+    {
+     "name": "Wing Shivering",
+     "type": "Agile",
+     "description": "It rapidly shivers its wings to warm itself."
+    }
+   ]
+  },
+  {
+   "nodeId": null,
+   "speciesKeys": [
+    "honeybee"
+   ],
+   "commonName": "Honeybee",
+   "scientificName": "Apis mellifera",
+   "epithet": "Golden Hive Engineer",
+   "size": "",
+   "weight": "",
+   "entry": "A eusocial flying insect, the honeybee lives in organized colonies with specialized queens, workers and drones. Its intricate dances communicate the location of food resources.",
+   "didYouKnow": "A mated queen may lay up to 2,000 eggs per day.",
+   "habitat": "Native to Africa and Eurasia; introduced elsewhere",
+   "diet": "Herbivore - Pollen, honey, and plant-derived sugars",
+   "rarity": "COMMON",
+   "conservation": "",
+   "lore": "In ancient Egyptian mythology, honey bees were believed to originate from the tears of the sun god Ra and represented the Pharaoh. Aristotle, Plato and Virgil used bee communities as models of human society. Emperor Napoleon I of France also used the bee as a symbol of government.",
+   "abilities": [
+    {
+     "name": "Waggle Dance",
+     "description": "Workers communicate information about food resources through coordinated dancing."
+    },
+    {
+     "name": "Hive Heating",
+     "description": "Workers shiver together to maintain the winter cluster's central temperature between 27°C and 34°C."
+    },
+    {
+     "name": "Heat Balling",
+     "description": "Some species surround predatory wasps and vibrate to raise their temperature to lethal levels."
+    }
+   ],
+   "moves": [
+    {
+     "name": "Tremble Dance",
+     "type": "Sound",
+     "description": "It recruits receiver bees to collect nectar from returning foragers."
+    },
+    {
+     "name": "Entrance Guard",
+     "type": "Stealth",
+     "description": "Cavity-nesting species guard entrances and check arrivals for intruders."
+    },
+    {
+     "name": "Propolis Gathering",
+     "type": "Agile",
+     "description": "It collects resin from tree buds, sap flows, and other botanical sources."
+    }
+   ]
+  },
+  {
+   "nodeId": null,
+   "speciesKeys": [
+    "green_tree_frog"
+   ],
+   "commonName": "Green Tree Frog",
+   "scientificName": "Hyla cinerea",
+   "epithet": "Emerald Chorus Caller",
+   "size": "3.2–6.4 cm",
+   "weight": "3.76 g (average)",
+   "entry": "A small insectivorous amphibian, the American green tree frog inhabits vegetated environments near permanent water. Its loud choruses can carry across considerable distances.",
+   "didYouKnow": "Nearly 90% of its recorded prey were actively pursued rather than simply encountered.",
+   "habitat": "Open canopy forests with permanent water and vegetation",
+   "diet": "Insectivore - Flies, mosquitoes, grasshoppers, cockroaches, spiders, beetles",
+   "rarity": "COMMON",
+   "conservation": "Least Concern: at low risk of extinction.",
+   "lore": "The American green tree frog became the official state amphibian of Louisiana in 1997 and Georgia in 2005.",
+   "abilities": [
+    {
+     "name": "Color Changing",
+     "description": "It can change color in response to its background and possibly temperature."
+    },
+    {
+     "name": "Distant Calling",
+     "description": "Large choruses can produce sounds audible from up to 1–2 kilometres away."
+    },
+    {
+     "name": "Signal Adaptation",
+     "description": "Males modify their calls to reduce interference and compete for potential mates."
+    }
+   ],
+   "moves": [
+    {
+     "name": "Prey Pursuit",
+     "type": "Agile",
+     "description": "It actively pursues nearly 90% of its prey."
+    },
+    {
+     "name": "Silent Interception",
+     "type": "Stealth",
+     "description": "Some silent males intercept females drawn to rivals' calls."
+    }
+   ]
+  },
+  {
+   "nodeId": "wdx:node:komodo_dragon",
+   "speciesKeys": [
+    "komodo_dragon"
+   ],
+   "commonName": "Komodo Dragon",
+   "scientificName": "Varanus komodoensis",
+   "epithet": "The Island Colossus",
+   "size": "2.29–2.59 m",
+   "weight": "68–91 kg",
+   "entry": "The largest living lizard, it inhabits several Indonesian islands and hunts large prey. Its slashing bite delivers neurotoxic venom and anticoagulant saliva.",
+   "didYouKnow": "Young Komodo dragons spend much of their first few years living in trees.",
+   "habitat": "Hot, dry grasslands, savannas, and tropical forests",
+   "diet": "Carnivore - Deer, feral pigs, water buffalo, carrion",
+   "rarity": "LEGENDARY",
+   "conservation": "Endangered: at very high risk of extinction in the wild.",
+   "lore": "",
+   "abilities": [
+    {
+     "name": "Carrion Sensing",
+     "description": "It may detect carrion from 4–9.5 kilometres away with a favourable wind."
+    },
+    {
+     "name": "Aquatic Diving",
+     "description": "It can dive to depths of up to 4.5 metres."
+    },
+    {
+     "name": "Whole Prey Swallowing",
+     "description": "Its flexible skull, loosely articulated jaws, and expandable stomach allow it to swallow prey whole up to goat size."
+    }
+   ],
+   "moves": [
+    {
+     "name": "Venomous Slash",
+     "type": "Power",
+     "description": "It delivers neurotoxic venom and anticoagulant saliva through a slashing bite."
+    },
+    {
+     "name": "Warning Hiss",
+     "type": "Sound",
+     "description": "When cornered, it gapes, hisses, and swings its tail aggressively."
+    }
+   ]
+  },
+  {
+   "nodeId": "wdx:node:sea_turtle",
+   "speciesKeys": [
+    "sea_turtle"
+   ],
+   "commonName": "Sea Turtle",
+   "scientificName": "Chelonioidea",
+   "epithet": "Ocean Navigator",
+   "size": "Varies by species; 60 cm to over 1.8 m",
+   "weight": "Leatherback, the largest: 300–640 kg",
+   "entry": "These marine reptiles inhabit oceans around the world, avoiding polar regions. Females return to sandy beaches to lay their eggs, while ridley turtles sometimes nest in enormous gatherings.",
+   "didYouKnow": "Sea turtles are the first biofluorescent reptiles discovered in the wild.",
+   "habitat": "Oceans, continental shelves, beaches, and dunes",
+   "diet": "Omnivore - Varies by species; jellyfish, algae, sponges, insects",
+   "rarity": "RARE",
+   "conservation": "Varies by species: five of seven are threatened with extinction.",
+   "lore": "The Moche people of ancient Peru depicted sea turtles in art connected with their worship of the sea and its animals. J. R. R. Tolkien's poem Fastitocalon echoes an ancient tale of a giant sea creature mistaken for an island by sailors.",
+   "abilities": [
+    {
+     "name": "Magnetic Navigation",
+     "description": "Migrating sea turtles use magnetic maps and compass senses to navigate strong ocean currents."
+    },
+    {
+     "name": "Heat Regulation",
+     "description": "Leatherback turtles can maintain body temperatures 8°C warmer than surrounding water through gigantothermy."
+    },
+    {
+     "name": "Salt Tears",
+     "description": "Leatherback turtles may produce concentrated salty tears to balance salt intake from feeding."
+    }
+   ],
+   "moves": [
+    {
+     "name": "Beach Nesting",
+     "type": "Agile",
+     "description": "Females come ashore to lay eggs on sandy beaches during nesting season."
+    },
+    {
+     "name": "Sun Basking",
+     "type": "Power",
+     "description": "Green sea turtles haul themselves onto remote Pacific islands to bask in the sun."
+    },
+    {
+     "name": "Seagrass Grazing",
+     "type": "Water",
+     "description": "Green sea turtles eat seagrass, which few ocean creatures consume."
+    }
+   ]
+  },
+  {
+   "nodeId": "wdx:node:great_white_shark",
+   "speciesKeys": [
+    "great_white_shark"
+   ],
+   "commonName": "Great White Shark",
+   "scientificName": "Carcharodon carcharias",
+   "epithet": "Ocean Apex Hunter",
+   "size": "3.7–4.3 m (maturity length in one study)",
+   "weight": "680–1,900 kg (males and females at maturity)",
+   "entry": "A massive predatory shark, the great white hunts marine animals across tropical and temperate oceans. Its partially warm-blooded body helps it remain active in colder waters.",
+   "didYouKnow": "Its massive, fatty liver can exceed a quarter of its body weight.",
+   "habitat": "Tropical and temperate oceans, coastal and open waters",
+   "diet": "Carnivore - Fish, squid, seals, dolphins, seabirds, turtles",
+   "rarity": "RARE",
+   "conservation": "Vulnerable: at high risk of extinction in the wild.",
+   "lore": "Peter Benchley's 1974 novel Jaws and Steven Spielberg's 1975 film adaptation established the great white shark's image as a dangerous man-eater, a characterization Benchley later regretted.",
+   "abilities": [
+    {
+     "name": "Partial Warmth",
+     "description": "Its partially warm-blooded physiology helps it remain active in colder waters."
+    },
+    {
+     "name": "Deep Diving",
+     "description": "It can dive to depths of up to 1,300 metres."
+    },
+    {
+     "name": "Powerful Bite",
+     "description": "A studied specimen was calculated to exert up to 18,216 Newtons of bite force at the back."
+    }
+   ],
+   "moves": [
+    {
+     "name": "Breach",
+     "type": "Flying",
+     "description": "It breaches partially or entirely out of the water, clearing up to around 3 m."
+    },
+    {
+     "name": "Whale Scavenging",
+     "type": "Power",
+     "description": "It scavenges whale carcasses alongside hunting marine mammals, squid, and fish."
+    },
+    {
+     "name": "Prey Investigation",
+     "type": "Stealth",
+     "description": "It investigates unfamiliar objects by biting them as potential prey."
+    }
+   ]
+  },
+  {
+   "nodeId": "wdx:node:goldfish",
+   "speciesKeys": [
+    "goldfish"
+   ],
+   "commonName": "Goldfish",
+   "scientificName": "Carassius auratus",
+   "epithet": "Clever Golden Swimmer",
+   "size": "12–22 cm (wild)",
+   "weight": "",
+   "entry": "A freshwater fish native to China, the goldfish is a social swimmer with surprisingly strong learning abilities. It can also survive short periods without oxygen.",
+   "didYouKnow": "Goldfish can distinguish between different shapes, colors and sounds, with a memory span of at least three months.",
+   "habitat": "Freshwater and brackish water",
+   "diet": "Omnivore - Crustaceans, insects, and plant matter",
+   "rarity": "COMMON",
+   "conservation": "Least Concern: at low risk of extinction.",
+   "lore": "In Chinese history, goldfish symbolized luck and fortune. In Iran, they remain a traditional part of Nowruz celebrations, appearing on Haft-sin tables as symbols of progress. During the 1620s, goldfish also represented good luck and fortune in southern Europe.",
+   "abilities": [
+    {
+     "name": "Associative Learning",
+     "description": "It can form strong associations and learn socially from other goldfish."
+    },
+    {
+     "name": "Oxygen Survival",
+     "description": "It can survive short periods of entirely anoxic conditions."
+    },
+    {
+     "name": "Color Adaptation",
+     "description": "Its body gradually changes color until almost gray when kept in darkness."
+    }
+   ],
+   "moves": [
+    {
+     "name": "Schooling",
+     "type": "Agile",
+     "description": "It gathers in groups and displays schooling behaviour."
+    },
+    {
+     "name": "Surface Feeding",
+     "type": "Water",
+     "description": "It surfaces at feeding time and can take food from human fingers."
+    }
+   ]
+  },
+  {
+   "nodeId": "wdx:node:giant_panda",
+   "speciesKeys": [
+    "giant_panda"
+   ],
+   "commonName": "Giant Panda",
+   "scientificName": "Ailuropoda melanoleuca",
+   "epithet": "Bamboo Forest Bear",
+   "size": "1.2–1.9 m long; 60–90 cm shoulder height",
+   "weight": "100–115 kg",
+   "entry": "A solitary bear, the giant panda is primarily herbivorous despite its carnivoran classification. Bamboo makes up approximately 99% of its diet.",
+   "didYouKnow": "A newborn giant panda cub weighs only 90–130 g, about 1/800 of its mother's weight.",
+   "habitat": "Bamboo forests of Qinling Mountains and Sichuan",
+   "diet": "Herbivore - Mainly bamboo",
+   "rarity": "RARE",
+   "conservation": "Vulnerable: at high risk of extinction in the wild.",
+   "lore": "In ancient China, pandas were considered rare and noble creatures, treasured in imperial gardens. In the 1970s, China gifted pandas to American and Japanese zoos as part of cultural exchanges. The World Wildlife Fund later adopted the panda as its symbol.",
+   "abilities": [
+    {
+     "name": "Bamboo Feeding",
+     "description": "It consumes 9–14 kg of bamboo shoots daily to compensate for their limited energy content."
+    },
+    {
+     "name": "Powerful Bite",
+     "description": "Its bite force can exceed 1,800 Newtons at the carnassial teeth in a studied individual."
+    },
+    {
+     "name": "Scent Signaling",
+     "description": "It uses scent marks to assess other pandas' dominance, age and size."
+    }
+   ],
+   "moves": [
+    {
+     "name": "Elevation Seeking",
+     "type": "Agile",
+     "description": "It moves to higher elevations with warmer temperatures instead of hibernating."
+    },
+    {
+     "name": "Mating Chirp",
+     "type": "Sound",
+     "description": "A female emits a chirp when in oestrus."
+    },
+    {
+     "name": "Opportunistic Feeding",
+     "type": "Power",
+     "description": "It eats meat, fish, and eggs when available."
+    }
+   ]
+  },
+  {
+   "nodeId": "wdx:node:african_elephant",
+   "speciesKeys": [
+    "african_elephant"
+   ],
+   "commonName": "African Elephant",
+   "scientificName": "Loxodonta africana",
+   "epithet": "Mighty Trunkbearer",
+   "size": "2.47–3.36 m at the shoulder (bush elephants)",
+   "weight": "2.6–6.9 t (adult bush elephants)",
+   "entry": "The African elephant is a massive herbivorous mammal with a powerful, muscular trunk. It can communicate through infrasonic calls and even swim underwater using its trunk as a snorkel.",
+   "didYouKnow": "Its brain weighs just over 5 kg, larger than that of any other terrestrial animal.",
+   "habitat": "Sub-Saharan Africa",
+   "diet": "Herbivore - Trees and other plants",
+   "rarity": "LEGENDARY",
+   "conservation": "Endangered (bush elephant); the forest elephant is Critically Endangered.",
+   "lore": "Many African cultures revere the elephant as a symbol of strength and power. In the Kingdom of Dahomey, proverbs associated it with royal legacy and enduring memory, while South Africa uses its tusks to represent wisdom, strength, moderation and eternity.",
+   "abilities": [
+    {
+     "name": "Muscular Trunk",
+     "description": "Its trunk is strong enough to lift approximately 3% of its own body weight."
+    },
+    {
+     "name": "Infrasonic Calls",
+     "description": "Males and females distinguish hundreds of low-frequency calls to communicate and identify each other."
+    },
+    {
+     "name": "Underwater Swimming",
+     "description": "It can swim underwater while using its trunk as a snorkel."
+    }
+   ],
+   "moves": [
+    {
+     "name": "Tree Browsing",
+     "type": "Power",
+     "description": "It feeds on trees and consumes their seeds."
+    },
+    {
+     "name": "Seed Spreading",
+     "type": "Power",
+     "description": "Its dung carries seeds from upwards of 10 different tree species."
+    },
+    {
+     "name": "Musth Charge",
+     "type": "Power",
+     "description": "Males over 25 compete aggressively for females in estrus."
+    }
+   ]
+  },
+  {
+   "nodeId": "wdx:node:koala",
+   "speciesKeys": [
+    "koala"
+   ],
+   "commonName": "Koala",
+   "scientificName": "Phascolarctos cinereus",
+   "epithet": "The Eucalyptus Dreamer",
+   "size": "60–90 cm",
+   "weight": "4–15 kg",
+   "entry": "An arboreal marsupial, the koala feeds mainly on eucalyptus leaves. Its low-energy diet leaves it sleeping for around 20 hours a day.",
+   "didYouKnow": "Adult males communicate through bellows resembling deep, snoring inhalations and belching exhalations.",
+   "habitat": "Coastal eastern and southern Australia",
+   "diet": "Herbivore - Mainly eucalyptus leaves",
+   "rarity": "RARE",
+   "conservation": "Vulnerable: at high risk of extinction in the wild.",
+   "lore": "The koala features in the Dreamtime stories and mythology of Indigenous Australians, and some Queensland and Victorian Indigenous groups regarded it as a wise animal offering guidance. In Australian literature, it appeared in Ethel Pedley's 1899 book Dot and the Kangaroo and became widely recognizable through the fictional character Blinky Bill.",
+   "abilities": [
+    {
+     "name": "Leaf Hydration",
+     "description": "It obtains enough water from leaves that it rarely needs to drink."
+    },
+    {
+     "name": "Slow Digestion",
+     "description": "Its digestive retention can last 100 hours in the wild or 200 hours in captivity."
+    },
+    {
+     "name": "Pouch Rearing",
+     "description": "Its underdeveloped newborn joey crawls into its mother's pouch for six to seven months."
+    }
+   ],
+   "moves": [
+    {
+     "name": "Tree Crossing",
+     "type": "Agile",
+     "description": "It descends to the ground and walks or leaps to another tree."
+    },
+    {
+     "name": "Rival Bellow",
+     "type": "Sound",
+     "description": "Adult males bellow to intimidate rivals and attract mates."
+    },
+    {
+     "name": "Marathon Nap",
+     "type": "Stealth",
+     "description": "It sleeps up to twenty hours a day."
+    }
+   ]
+  }
+ ]
+}

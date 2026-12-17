@@ -171,6 +171,9 @@ android {
     buildConfig = true
   }
   testOptions { unitTests { isIncludeAndroidResources = true } }
+  sourceSets {
+    getByName("main") { resources.srcDir("../data/wilddex-profiles/resources") }
+  }
 }
 
 androidComponents {

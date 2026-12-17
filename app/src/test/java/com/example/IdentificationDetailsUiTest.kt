@@ -34,7 +34,7 @@ class IdentificationDetailsUiTest {
 
     private fun creatureWithProvenance(): SpeciesEntry = SpeciesEntry(
         id = "fox_with_details",
-        speciesKey = "red_fox",
+        speciesKey = "unprofiled_fox",
         commonName = "Rusty",
         scientificName = "Vulpes vulpes",
         rarity = Rarity.UNCOMMON.name,

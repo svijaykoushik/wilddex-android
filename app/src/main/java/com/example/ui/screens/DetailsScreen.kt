@@ -38,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.data.dex.DexProfiles
 import com.example.AppConfig
 import com.example.R
 import com.example.data.models.AiEngineSource
@@ -328,7 +329,11 @@ internal fun CreatureDetailsBody(
 ) {
     val isCaught = species.id.isNotBlank()
     val (rarityFg, _) = rarityColors(species.rarityTier)
-    val tabs = remember { listOf("Overview", "Strengths", "Moves", "Field Notes") }
+    val profile = DexProfiles.forEntry(species)
+    // A profiled creature with no recorded lore has nothing to put under Field Notes.
+    val tabs = remember(species.id, species.speciesKey) {
+        listOfNotNull("Overview", "Strengths", "Moves", "Field Notes".takeIf { profile?.lore?.isEmpty() != true })
+    }
     val tabPagerState = key(species.id) {
         rememberPagerState(initialPage = 0, pageCount = { tabs.size })
     }
@@ -623,9 +628,21 @@ internal fun OverviewTab(species: SpeciesEntry) {
             .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        OverviewRow("Habitat", species.habitat)
-        OverviewRow("Diet", species.diet)
+        val profile = DexProfiles.forEntry(species)
+        if (profile != null) {
+            Text(
+                text = profile.epithet,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.testTag("overview_epithet")
+            )
+        }
+        OverviewRow("Habitat", species.displayHabitat)
+        OverviewRow("Diet", species.displayDiet)
+        profile?.size?.takeIf { it.isNotEmpty() }?.let { OverviewRow("Size", it) }
+        profile?.weight?.takeIf { it.isNotEmpty() }?.let { OverviewRow("Weight", it) }
         OverviewRow("Rarity", species.rarityTier.displayLabel)
+        profile?.conservation?.takeIf { it.isNotEmpty() }?.let { OverviewRow("Conservation", it) }
         val sourceLabel = species.engineSource?.detailLabel
             ?: if (species.sourceType == "scanned") "AI Photo Scan" else "Starter Discovery"
         OverviewRow(
@@ -678,10 +695,24 @@ internal fun OverviewTab(species: SpeciesEntry) {
             color = WildDexCrimson
         )
         Text(
-            text = species.shortDescription,
+            text = profile?.entry ?: species.shortDescription,
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface
         )
+        if (profile != null) {
+            if (profile.didYouKnow.isNotEmpty()) {
+                Text(
+                    text = "Did you know? ${profile.didYouKnow}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Text(
+                text = "Profile adapted from Wikipedia (CC BY-SA 4.0).",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
         species.identificationDetails?.let { details ->
             IdentificationDetailsSection(
                 details = details,
@@ -796,7 +827,18 @@ private fun StrengthsTab(species: SpeciesEntry, accentColor: Color) {
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
-        species.abilities.forEach { ability ->
+        val profile = DexProfiles.forEntry(species)
+        profile?.abilities?.forEach { ability ->
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(ability.name, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = ability.description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        if (profile == null) species.abilities.forEach { ability ->
             val animatedProgress by animateFloatAsState(
                 targetValue = ability.level.coerceIn(0f, 1f),
                 animationSpec = tween(550),
@@ -841,32 +883,47 @@ private fun MovesTab(species: SpeciesEntry) {
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface
         )
-        species.moves.forEach { move ->
+        val profile = DexProfiles.forEntry(species)
+        val moves = profile?.moves?.map { Triple(it.name, it.type, it.description) }
+            ?: species.moves.map { Triple(it.name, it.type, "") }
+        moves.forEach { (name, type, description) ->
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
                 color = MaterialTheme.colorScheme.surfaceVariant
             ) {
-                Row(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(move.name, style = MaterialTheme.typography.titleMedium)
+                    Text(name, style = MaterialTheme.typography.titleMedium)
                     Surface(
                         shape = RoundedCornerShape(50),
                         color = CobaltBlueSoft
                     ) {
                         Text(
-                            text = move.type,
+                            text = type,
                             style = MaterialTheme.typography.labelMedium,
                             color = CobaltBlue,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                         )
                     }
+                }
+                if (description.isNotEmpty()) {
+                    Text(
+                        text = description,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 }
             }
         }
@@ -881,8 +938,9 @@ private fun FieldNotesTab(
     onStopSpeaking: () -> Unit
 ) {
     var selectedTone by remember { mutableIntStateOf(0) }
-    val tones = listOf("Science", "Legend", "Story")
-    val noteText = when (selectedTone) {
+    val profileLore = DexProfiles.forEntry(species)?.lore
+    val tones = if (profileLore == null) listOf("Science", "Legend", "Story") else emptyList()
+    val noteText = profileLore ?: when (selectedTone) {
         0 -> species.lore.scientific
         1 -> species.lore.folklore
         else -> species.lore.poetic
@@ -894,7 +952,7 @@ private fun FieldNotesTab(
             .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Row(
+        if (tones.isNotEmpty()) Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {

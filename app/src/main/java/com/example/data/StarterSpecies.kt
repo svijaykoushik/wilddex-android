@@ -74,7 +74,7 @@ object StarterSpecies {
         ),
         SpeciesEntry(
             speciesKey = "panthera_tigris",
-            commonName = "Bengal Tiger",
+            commonName = "Tiger",
             scientificName = "Panthera tigris tigris",
             rarity = Rarity.LEGENDARY.name,
             habitat = "Tropical Forests & Mangroves",

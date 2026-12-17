@@ -2,6 +2,7 @@ package com.example.data.models
 
 import androidx.annotation.Keep
 import com.example.data.ai.OfflineVisionModel
+import com.example.data.dex.DexProfiles
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentId
 import com.google.firebase.firestore.FieldValue
@@ -144,7 +145,13 @@ data class SpeciesEntry(
     val identificationDetails: IdentificationDetails? = null
 ) {
     val rarityTier: Rarity
-        get() = Rarity.fromRaw(rarity)
+        get() = DexProfiles.forEntry(this)?.rarity ?: Rarity.fromRaw(rarity)
+
+    val displayHabitat: String
+        get() = DexProfiles.forEntry(this)?.habitat ?: habitat
+
+    val displayDiet: String
+        get() = DexProfiles.forEntry(this)?.diet ?: diet
 
     val engineSource: AiEngineSource?
         get() = AiEngineSource.fromRaw(aiSource)

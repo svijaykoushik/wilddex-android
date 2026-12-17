@@ -282,7 +282,7 @@ class WildDexViewModel(
             val matchesQuery = trimmedQuery.isEmpty() ||
                 entry.commonName.lowercase().contains(trimmedQuery) ||
                 entry.scientificName.lowercase().contains(trimmedQuery) ||
-                entry.habitat.lowercase().contains(trimmedQuery)
+                entry.displayHabitat.lowercase().contains(trimmedQuery)
             val matchesFilter = when (filter) {
                 CollectionFilter.ALL -> true
                 CollectionFilter.FAVORITES -> entry.favorite

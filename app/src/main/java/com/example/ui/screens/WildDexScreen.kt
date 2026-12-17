@@ -463,7 +463,7 @@ private fun WildDexCreatureCard(
                         )
                     }
                     Text(
-                        text = species.habitat,
+                        text = species.displayHabitat,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,

@@ -44,7 +44,7 @@ class OfflineConfidenceUiTest {
         shortDescription: String = "Spotted in sunlit meadows."
     ): SpeciesEntry = SpeciesEntry(
         id = "doc_1",
-        speciesKey = "red_fox",
+        speciesKey = "unprofiled_fox",
         commonName = "Red Fox",
         scientificName = "Vulpes vulpes",
         rarity = Rarity.UNCOMMON.name,
